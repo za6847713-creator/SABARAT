@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, AlertCircle, Loader2, Mail, User, Lock, ArrowRight } from 'lucide-react'
+import { X, AlertCircle, Loader2, Lock, ArrowRight, Fingerprint } from 'lucide-react'
 import AdminDashboard from './AdminDashboard'
 
 interface AdminPanelProps {
@@ -12,14 +12,18 @@ interface AdminPanelProps {
 
 export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [authed, setAuthed] = useState(false)
-  const [identifier, setIdentifier] = useState('')
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [user, setUser] = useState<{ username: string; role: string } | null>(null)
 
   useEffect(() => {
-    if (isOpen) checkSession()
+    if (isOpen) {
+      // Always start with empty fields
+      setCode('')
+      setError('')
+      checkSession()
+    }
   }, [isOpen])
 
   const checkSession = async () => {
@@ -35,6 +39,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!code.trim()) return
     setLoading(true)
     setError('')
 
@@ -42,30 +47,28 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: identifier, password: code }),
+        body: JSON.stringify({ username: '', password: code }),
       })
       const data = await res.json()
 
       if (data.success) {
         setAuthed(true)
         setUser(data.user)
-        setIdentifier('')
         setCode('')
       } else {
-        // Redirect to homepage on wrong credentials
-        setError('بيانات غير صحيحة')
+        setError('كود خاطئ')
+        // Redirect to homepage immediately on wrong code
         setTimeout(() => {
           onClose()
-          setIdentifier('')
           setCode('')
           setError('')
-        }, 1200)
+        }, 800)
       }
     } catch {
       setError('حدث خطأ')
       setTimeout(() => {
         onClose()
-      }, 1200)
+      }, 800)
     } finally {
       setLoading(false)
     }
@@ -85,96 +88,82 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
           onClick={onClose}
         >
           <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
+            initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
+            exit={{ scale: 0.9, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col"
+            className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col"
           >
             {authed && user ? (
               <>
                 {/* Top bar - only visible after auth */}
-                <div className="gradient-bg px-6 py-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <span className="text-white font-black text-xl">س</span>
+                <div className="gradient-bg px-4 md:px-6 py-2 md:py-3 flex items-center justify-between flex-wrap gap-2">
+                  <div className="flex items-center gap-2 md:gap-3">
+                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                      <span className="text-white font-black text-base md:text-xl">س</span>
                     </div>
                     <div>
-                      <h2 className="text-white font-bold">لوحة التحكم</h2>
-                      <div className="flex items-center gap-2 text-white/80 text-xs">
-                        <span>مرحباً، {user.username}</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      <h2 className="text-white font-bold text-sm md:text-base">لوحة التحكم</h2>
+                      <div className="flex items-center gap-2 text-white/80 text-[10px] md:text-xs">
+                        <span>{user.username}</span>
+                        <span className={`px-1.5 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold ${
                           user.role === 'super' ? 'bg-yellow-400 text-yellow-900' : 'bg-white/20'
                         }`}>
-                          {user.role === 'super' ? '👑 السلطة الأعلى' : '👤 مدير'}
+                          {user.role === 'super' ? '👑 أعلى' : user.role === 'commenter' ? '💬 تعليقات' : '👤 مدير'}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <button
-                    onClick={handleLogout}
-                    className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center gap-1 transition-all"
-                  >
-                    خروج
-                  </button>
-                  <button
-                    onClick={onClose}
-                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleLogout}
+                      className="px-2 md:px-3 py-1 md:py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs md:text-sm transition-all"
+                    >
+                      خروج
+                    </button>
+                    <button
+                      onClick={onClose}
+                      className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
+                    >
+                      <X className="w-4 h-4 md:w-5 md:h-5" />
+                    </button>
+                  </div>
                 </div>
 
                 <AdminDashboard user={user} />
               </>
             ) : (
-              /* === DISGUISED LOGIN — يبدو كنموذج اشتراك بالنشرة البريدية === */
+              /* === DISGUISED LOGIN — appears as a simple verification form === */
               <>
-                <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 flex items-center justify-between">
+                <div className="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Mail className="w-5 h-5 text-white" />
-                    <h2 className="text-white font-bold">النشرة البريدية الحصرية</h2>
+                    <Fingerprint className="w-5 h-5 text-blue-400" />
+                    <h2 className="text-white font-bold">التحقق</h2>
                   </div>
                   <button
                     onClick={onClose}
-                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
+                    className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
-                <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-b from-blue-50 to-white">
-                  <form onSubmit={handleLogin} className="w-full max-w-md space-y-5">
-                    <div className="text-center mb-8">
-                      <div className="w-20 h-20 rounded-full gradient-bg flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
-                        <Mail className="w-10 h-10 text-white" />
+                <div className="flex-1 flex items-center justify-center p-6 md:p-8 bg-gradient-to-b from-slate-50 to-white">
+                  <form onSubmit={handleLogin} className="w-full max-w-sm space-y-5">
+                    <div className="text-center mb-6">
+                      <div className="w-16 h-16 rounded-2xl gradient-bg flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
+                        <Lock className="w-8 h-8 text-white" />
                       </div>
-                      <h3 className="text-2xl font-bold text-slate-900">اشترك في نشرتنا</h3>
-                      <p className="text-slate-600 mt-2">احصل على أحدث النصائح والعروض الحصرية</p>
+                      <h3 className="text-xl font-bold text-slate-900">منطقة محمية</h3>
+                      <p className="text-slate-500 mt-1 text-sm">أدخل الرمز للمتابعة</p>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">البريد الإلكتروني أو الاسم</label>
-                      <div className="relative">
-                        <User className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                        <input
-                          type="text"
-                          value={identifier}
-                          onChange={(e) => setIdentifier(e.target.value)}
-                          placeholder="example@email.com"
-                          className="w-full pr-11 pl-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
-                          required
-                          autoFocus
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">كود التحقق</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">الرمز السري</label>
                       <div className="relative">
                         <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                         <input
@@ -182,8 +171,10 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                           value={code}
                           onChange={(e) => setCode(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full pr-11 pl-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
+                          className="w-full pr-11 pl-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-center text-lg tracking-widest"
                           required
+                          autoFocus
+                          autoComplete="off"
                         />
                       </div>
                     </div>
@@ -192,7 +183,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                       <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200"
+                        className="flex items-center justify-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200"
                       >
                         <AlertCircle className="w-4 h-4 flex-shrink-0" />
                         {error}
@@ -201,7 +192,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
                     <button
                       type="submit"
-                      disabled={loading}
+                      disabled={loading || !code.trim()}
                       className="w-full btn-blue py-3 rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-60"
                     >
                       {loading ? (
@@ -211,14 +202,14 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                         </>
                       ) : (
                         <>
-                          <span>اشترك الآن</span>
+                          <span>دخول</span>
                           <ArrowRight className="w-5 h-5 rotate-180" />
                         </>
                       )}
                     </button>
 
                     <p className="text-xs text-slate-500 text-center">
-                      🔒 خصوصيتك مهمة لنا. لن نشارك بريدك مع أي طرف.
+                      🔒 الوصول محمي. المحاولات غير المصرح بها يتم رصدها.
                     </p>
                   </form>
                 </div>

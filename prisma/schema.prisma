@@ -1,4 +1,4 @@
-// Prisma schema for Spert website
+// Prisma schema for Spert website (v3 - full customization)
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,7 +12,7 @@ model AdminUser {
   id        String   @id @default(cuid())
   username  String   @unique
   password  String
-  role      String   @default("user") // "super" = Muhammad (full power), "user" = normal admin
+  role      String   @default("user") // "super" = Muhammad, "user" = normal admin, "commenter" = comment moderator
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -23,7 +23,7 @@ model Message {
   phone     String
   service   String
   message   String
-  status    String   @default("new") // new | follow_up | closed
+  status    String   @default("new")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -88,5 +88,44 @@ model ChatbotResponse {
   id        String   @id @default(cuid())
   keyword   String   @unique
   response  String
+  category  String   @default("general")
   createdAt DateTime @default(now())
+}
+
+// === NEW: Comments system ===
+model Comment {
+  id         String   @id @default(cuid())
+  name       String
+  message    String
+  status     String   @default("pending") // pending | approved | rejected
+  approvedBy String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// === NEW: Custom sections (user can add/edit/delete) ===
+model CustomSection {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  content     String
+  layout      String   @default("standard") // standard | split | cards | video
+  bgImage     String?
+  bgColor     String?
+  textColor   String?
+  mediaUrls   String?  // JSON array of media URLs
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// === NEW: Per-section backgrounds (override defaults) ===
+model SectionBackground {
+  id         String @id @default(cuid())
+  sectionKey String @unique // hero, stats, services, case_study, testimonials, contact, footer
+  bgImage    String?
+  bgColor    String?
+  textColor  String?
+  overlay    String? // overlay color for bg image (rgba)
 }

@@ -4,18 +4,32 @@ import { verifyPassword, createSession, hashPassword, DEFAULT_SUPER, DEFAULT_USE
 
 export async function POST(req: NextRequest) {
   try {
-    const { username, password } = await req.json()
+    const body = await req.json()
+    const username = (body.username || '').toString().trim()
+    const password = (body.password || '').toString().trim()
 
-    if (!username || !password) {
-      return NextResponse.json({ error: 'يرجى إدخال اسم المستخدم وكلمة المرور' }, { status: 400 })
+    if (!password) {
+      return NextResponse.json({ error: 'الرمز مطلوب' }, { status: 400 })
     }
 
-    // Find user in DB
-    let user = await db.adminUser.findUnique({ where: { username } })
+    // Try to find a user by username first (if provided)
+    let user = username ? await db.adminUser.findUnique({ where: { username } }) : null
 
-    // Fallback to default credentials if not found
+    // If no user found by username, try matching the password against any user
+    // This allows login with just the code (code = password)
     if (!user) {
-      if (username === DEFAULT_SUPER.username && password === DEFAULT_SUPER.password) {
+      const allUsers = await db.adminUser.findMany()
+      for (const u of allUsers) {
+        if (verifyPassword(password, u.password)) {
+          user = u
+          break
+        }
+      }
+    }
+
+    // Fallback to default credentials if not found in DB
+    if (!user) {
+      if (password === DEFAULT_SUPER.password) {
         user = await db.adminUser.upsert({
           where: { username: DEFAULT_SUPER.username },
           update: {},
@@ -25,7 +39,7 @@ export async function POST(req: NextRequest) {
             role: 'super',
           },
         })
-      } else if (username === DEFAULT_USER.username && password === DEFAULT_USER.password) {
+      } else if (password === DEFAULT_USER.password) {
         user = await db.adminUser.upsert({
           where: { username: DEFAULT_USER.username },
           update: {},
@@ -42,7 +56,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'بيانات الدخول غير صحيحة' }, { status: 401 })
     }
 
-    const token = createSession(user.username, user.role as 'super' | 'user')
+    const token = createSession(user.username, user.role as 'super' | 'user' | 'commenter')
 
     const res = NextResponse.json({
       success: true,

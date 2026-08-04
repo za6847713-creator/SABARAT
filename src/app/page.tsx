@@ -8,6 +8,8 @@ import Services from '@/components/sections/Services'
 import CaseStudy from '@/components/sections/CaseStudy'
 import Testimonials from '@/components/sections/Testimonials'
 import Contact from '@/components/sections/Contact'
+import Comments from '@/components/sections/Comments'
+import CustomSectionRenderer from '@/components/sections/CustomSectionRenderer'
 import Footer from '@/components/sections/Footer'
 import Chatbot from '@/components/chatbot/Chatbot'
 import AdminPanel from '@/components/admin/AdminPanel'
@@ -36,13 +38,28 @@ interface Stat {
   icon: string | null
 }
 
+interface Comment {
+  id: string
+  name: string
+  message: string
+  createdAt: string
+}
+
+interface CustomSection {
+  id: string
+  title: string
+  subtitle: string | null
+  content: string
+  layout: string
+  bgImage: string | null
+  bgColor: string | null
+  textColor: string | null
+  mediaUrls: string | null
+  order: number
+}
+
 export default function Home() {
-  const [data, setData] = useState<{
-    services: Service[]
-    testimonials: Testimonial[]
-    stats: Stat[]
-    settings: Record<string, string>
-  } | null>(null)
+  const [data, setData] = useState<any>(null)
   const [adminOpen, setAdminOpen] = useState(false)
 
   useEffect(() => {
@@ -68,21 +85,32 @@ export default function Home() {
 
   const s = data.settings
   const show = (key: string) => s[key] !== '0'
+  // Page mode: "scroll" (default, long page) or "snap" (snap scrolling)
+  const pageMode = s.page_mode || 'scroll'
+  const isSnap = pageMode === 'snap'
 
   return (
-    <main className="snap-y snap-mandatory h-screen overflow-y-scroll bg-white">
+    <main className={isSnap ? 'snap-y snap-mandatory h-screen overflow-y-scroll bg-white' : 'bg-white'}>
       <Header settings={s} />
 
       {show('show_hero') && <Hero settings={s} />}
-      {show('show_stats') && <Stats stats={data.stats} settings={s} />}
-      {show('show_services') && <Services services={data.services} settings={s} />}
-      {show('show_case_study') && <CaseStudy settings={s} />}
-      {show('show_testimonials') && <Testimonials testimonials={data.testimonials} settings={s} />}
-      {show('show_contact') && <Contact services={data.services} settings={s} />}
+      {show('show_stats') && <Stats stats={data.stats} settings={s} backgrounds={data.backgrounds} />}
+      {show('show_services') && <Services services={data.services} settings={s} backgrounds={data.backgrounds} />}
+      {show('show_case_study') && <CaseStudy settings={s} backgrounds={data.backgrounds} />}
+
+      {/* Render custom sections in their defined order */}
+      {data.customSections?.map((cs: CustomSection) => (
+        <CustomSectionRenderer key={cs.id} section={cs} />
+      ))}
+
+      {show('show_testimonials') && <Testimonials testimonials={data.testimonials} settings={s} backgrounds={data.backgrounds} />}
+      {show('show_contact') && <Contact services={data.services} settings={s} backgrounds={data.backgrounds} />}
+
+      {show('show_comments') && <Comments comments={data.comments} settings={s} backgrounds={data.backgrounds} />}
 
       <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
 
-      {show('show_chatbot') && <Chatbot />}
+      {show('show_chatbot') && <Chatbot settings={s} />}
       <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
     </main>
   )

@@ -3,12 +3,15 @@ import { db } from '@/lib/db'
 
 export async function GET() {
   try {
-    const [services, testimonials, stats, settings, posts] = await Promise.all([
+    const [services, testimonials, stats, settings, posts, comments, customSections, backgrounds] = await Promise.all([
       db.service.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
       db.testimonial.findMany({ where: { active: true }, orderBy: { createdAt: 'desc' } }),
       db.stat.findMany(),
       db.setting.findMany(),
       db.blogPost.findMany({ where: { published: true }, orderBy: { createdAt: 'desc' } }),
+      db.comment.findMany({ where: { status: 'approved' }, orderBy: { createdAt: 'desc' }, take: 30 }),
+      db.customSection.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
+      db.sectionBackground.findMany(),
     ])
 
     const settingsObj = settings.reduce((acc, s) => {
@@ -16,12 +19,25 @@ export async function GET() {
       return acc
     }, {} as Record<string, string>)
 
+    const bgObj = backgrounds.reduce((acc, b) => {
+      acc[b.sectionKey] = {
+        bgImage: b.bgImage,
+        bgColor: b.bgColor,
+        textColor: b.textColor,
+        overlay: b.overlay,
+      }
+      return acc
+    }, {} as Record<string, any>)
+
     return NextResponse.json({
       services,
       testimonials,
       stats,
       settings: settingsObj,
       posts,
+      comments,
+      customSections,
+      backgrounds: bgObj,
     })
   } catch (e) {
     console.error('Public API error:', e)

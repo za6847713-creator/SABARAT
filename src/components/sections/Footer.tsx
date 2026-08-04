@@ -154,18 +154,16 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
 
           {/* Hidden admin button - 3 clicks
               الموقع: في الفوتر السفلي، بين "© 2026 سبرت..." و "صُنع بحب..."
-              يبدو كنقطة صغيرة (•) شبه شفافة، تصبح واضحة عند تمرير الماوس */}
+              دائرة صغيرة جداً (•) بدون أي نص — تتحول للأزرق عند مرور الماوس */}
           <button
             onClick={handleSecretClick}
-            className="relative opacity-30 hover:opacity-100 transition-all hover:scale-125 cursor-pointer"
-            aria-label="•"
-            title="•"
+            className="relative w-2.5 h-2.5 rounded-full bg-slate-600/40 hover:bg-blue-500 hover:scale-150 transition-all cursor-pointer opacity-50 hover:opacity-100"
+            aria-label="·"
+            title=""
           >
-            {/* نقطة صغيرة بدل الشعار القديم - أسهل للإخفاء والإيجاد */}
-            <div className="w-2 h-2 rounded-full bg-slate-400 hover:bg-blue-400 transition-colors" />
             {showHint && (
-              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg bg-blue-600 text-xs text-white whitespace-nowrap shadow-lg">
-                {clickCount === 1 ? 'اضغط مرتين أخريين' : clickCount === 2 ? 'اضغط مرة أخيرة' : 'اضغط مرتين أخريين'}
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg bg-blue-600 text-xs text-white whitespace-nowrap shadow-lg pointer-events-none">
+                {clickCount === 1 ? '٢' : clickCount === 2 ? '١' : '٣'}
               </span>
             )}
           </button>
