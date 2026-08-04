@@ -53,13 +53,13 @@ export default function Stats({ stats, settings }: { stats: Stat[]; settings: Re
 }
 
 function StatCard({ stat, index, inView }: { stat: Stat; index: number; inView: boolean }) {
-  const count = useCountUp(stat.value, 2500, inView)
+  const count = useCountUp(stat.value, 1800, inView)
   const IconComponent = stat.icon ? (LucideIcons as any)[stat.icon] : null
 
   const formatNumber = (n: number) => {
     if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
     if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
-    return n.toLocaleString('ar-EG')
+    return n.toLocaleString('en-US')
   }
 
   return (

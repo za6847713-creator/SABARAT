@@ -173,7 +173,7 @@ export default function Comments({ comments, settings, backgrounds }: CommentsPr
                       <div>
                         <div className="font-bold text-sm">{c.name}</div>
                         <div className="text-xs text-slate-500">
-                          {new Date(c.createdAt).toLocaleDateString('ar-SA')}
+                          {new Date(c.createdAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })}
                         </div>
                       </div>
                     </div>

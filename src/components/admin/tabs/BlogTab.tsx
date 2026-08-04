@@ -168,7 +168,7 @@ export default function BlogTab() {
                     </span>
                   </div>
                   {p.excerpt && <p className="text-sm text-slate-500 mb-1">{p.excerpt}</p>}
-                  <p className="text-xs text-slate-400">{new Date(p.createdAt).toLocaleDateString('ar-SA')}</p>
+                  <p className="text-xs text-slate-400">{new Date(p.createdAt).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
                 </div>
                 <div className="flex gap-1">
                   <button onClick={() => edit(p)} className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center">

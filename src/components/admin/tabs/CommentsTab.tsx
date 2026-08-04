@@ -94,7 +94,7 @@ export default function CommentsTab({ user }: { user: { username: string; role: 
                         {statusConfig[c.status]?.label}
                       </span>
                       <span className="text-xs text-slate-400">
-                        {new Date(c.createdAt).toLocaleString('ar-SA')}
+                        {new Date(c.createdAt).toLocaleString('en-GB', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                     <p className="text-sm text-slate-700 whitespace-pre-wrap">{c.message}</p>

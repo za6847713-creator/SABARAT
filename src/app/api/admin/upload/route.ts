@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSession } from '@/lib/auth'
-import { writeFile, mkdir } from 'fs/promises'
+import { writeFile, mkdir, stat } from 'fs/promises'
 import path from 'path'
 import { randomUUID } from 'crypto'
 import sharp from 'sharp'
+
+// Size limits
+const MAX_IMAGE_SIZE = 15 * 1024 * 1024 // 15MB for images
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024 // 100MB for videos
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
+const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime']
 
 export async function POST(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
@@ -13,25 +20,52 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData()
     const file = formData.get('file') as File
-    if (!file) return NextResponse.json({ error: 'لا يوجد ملف' }, { status: 400 })
 
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']
-    if (!allowed.includes(file.type)) {
-      return NextResponse.json({ error: 'نوع الملف غير مدعوم. الأنواع المدعومة: JPG, PNG, WebP, GIF, MP4, WebM' }, { status: 400 })
+    if (!file) {
+      return NextResponse.json({ error: 'لم يتم اختيار ملف' }, { status: 400 })
     }
 
-    const isVideo = file.type.startsWith('video/')
+    // Validate file type
+    const isImage = ALLOWED_IMAGE_TYPES.includes(file.type)
+    const isVideo = ALLOWED_VIDEO_TYPES.includes(file.type)
+
+    if (!isImage && !isVideo) {
+      return NextResponse.json({
+        error: `نوع الملف غير مدعوم: ${file.type}. الأنواع المدعومة: JPG, PNG, WebP, GIF, MP4, WebM`
+      }, { status: 400 })
+    }
+
+    // Validate file size
+    const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE
+    if (file.size > maxSize) {
+      const maxMB = Math.floor(maxSize / 1024 / 1024)
+      return NextResponse.json({
+        error: `حجم الملف كبير جداً. الحد الأقصى: ${maxMB}MB. حجم ملفك: ${(file.size / 1024 / 1024).toFixed(1)}MB`
+      }, { status: 400 })
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json({ error: 'الملف فارغ' }, { status: 400 })
+    }
+
     const dir = isVideo ? 'videos' : 'images'
     const uploadDir = path.join(process.cwd(), 'public', 'uploads', dir)
-    await mkdir(uploadDir, { recursive: true })
+
+    // Ensure directory exists
+    try {
+      await mkdir(uploadDir, { recursive: true })
+    } catch (e) {
+      // Directory might already exist
+    }
 
     const buffer = Buffer.from(await file.arrayBuffer())
     let finalBuffer = buffer
     let width: number | undefined
     let height: number | undefined
+    let finalExt = isVideo ? (file.name.split('.').pop()?.toLowerCase() || 'mp4') : 'webp'
 
     // === Image optimization with sharp ===
-    if (!isVideo) {
+    if (isImage) {
       try {
         const metadata = await sharp(buffer).metadata()
         width = metadata.width
@@ -49,18 +83,31 @@ export async function POST(req: NextRequest) {
             .webp({ quality: 85 })
             .toBuffer()
         }
+        finalExt = 'webp'
       } catch (e) {
         console.log('Sharp processing failed, using original:', e)
         finalBuffer = buffer
+        // Keep original extension if sharp fails
+        finalExt = file.name.split('.').pop()?.toLowerCase() || 'jpg'
       }
     }
 
-    // Generate filename
-    const ext = isVideo ? (file.name.split('.').pop() || 'mp4') : 'webp'
-    const filename = `${randomUUID()}.${ext}`
+    // Generate unique filename
+    const filename = `${randomUUID()}.${finalExt}`
     const filepath = path.join(uploadDir, filename)
 
+    // Write file
     await writeFile(filepath, finalBuffer)
+
+    // Verify file was written
+    try {
+      const fileStat = await stat(filepath)
+      if (fileStat.size === 0) {
+        return NextResponse.json({ error: 'فشل كتابة الملف' }, { status: 500 })
+      }
+    } catch (e) {
+      return NextResponse.json({ error: 'فشل التحقق من الملف' }, { status: 500 })
+    }
 
     const url = `/uploads/${dir}/${filename}`
     const fileSize = finalBuffer.length
@@ -73,9 +120,12 @@ export async function POST(req: NextRequest) {
       width,
       height,
       originalName: file.name,
+      message: isImage ? 'تم ضغط الصورة وتحسينها بنجاح' : 'تم رفع الفيديو بنجاح',
     })
   } catch (e) {
     console.error('Upload error:', e)
-    return NextResponse.json({ error: 'فشل رفع الملف: ' + (e as Error).message }, { status: 500 })
+    return NextResponse.json({
+      error: 'فشل رفع الملف. تأكد من صحة الملف وحاول مرة أخرى.'
+    }, { status: 500 })
   }
 }

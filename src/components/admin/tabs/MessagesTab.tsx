@@ -103,7 +103,7 @@ export default function MessagesTab() {
                         <Phone className="w-4 h-4" />
                         <span dir="ltr">{msg.phone}</span>
                       </a>
-                      <span>{new Date(msg.createdAt).toLocaleString('ar-SA')}</span>
+                      <span>{new Date(msg.createdAt).toLocaleString('en-GB', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">

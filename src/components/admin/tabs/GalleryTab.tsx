@@ -201,24 +201,27 @@ export default function GalleryTab({ user }: { user: { username: string; role: s
                   className="hidden"
                   id="main-file-upload"
                 />
-                <label htmlFor="main-file-upload" className="cursor-pointer">
+                <label htmlFor="main-file-upload" className="cursor-pointer block">
                   {uploading ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-                      <p className="text-sm text-slate-600">جاري الرفع والمعالجة...</p>
+                    <div className="flex flex-col items-center gap-2 py-2">
+                      <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+                      <p className="text-sm text-slate-700 font-medium">جاري الرفع والمعالجة...</p>
+                      <p className="text-xs text-slate-500">
+                        {tab === 'image' ? 'يتم ضغط الصورة تلقائياً لتحسين الأداء' : 'يتم رفع الفيديو...'}
+                      </p>
                     </div>
                   ) : form.url ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <CheckCircle className="w-8 h-8 text-green-600" />
+                    <div className="flex flex-col items-center gap-2 py-2">
+                      <CheckCircle className="w-10 h-10 text-green-600" />
                       <p className="text-sm text-green-700 font-medium">تم الرفع بنجاح ✓</p>
-                      <p className="text-xs text-slate-500">{form.url}</p>
+                      <p className="text-xs text-blue-600 underline">اضغط لتغيير الملف</p>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center gap-2">
-                      <Upload className="w-8 h-8 text-slate-400" />
-                      <p className="text-sm text-slate-600">اضغط لاختيار ملف</p>
+                    <div className="flex flex-col items-center gap-2 py-2">
+                      <Upload className="w-10 h-10 text-slate-400" />
+                      <p className="text-sm text-slate-700 font-medium">اضغط لاختيار ملف</p>
                       <p className="text-xs text-slate-400">
-                        {tab === 'image' ? 'JPG, PNG, WebP, GIF (حتى 10MB)' : 'MP4, WebM (حتى 100MB)'}
+                        {tab === 'image' ? 'JPG, PNG, WebP, GIF (حتى 15MB)' : 'MP4, WebM (حتى 100MB)'}
                       </p>
                     </div>
                   )}
@@ -226,11 +229,12 @@ export default function GalleryTab({ user }: { user: { username: string; role: s
               </div>
               {/* Preview */}
               {form.url && (
-                <div className="mt-2 bg-slate-50 rounded-lg p-2">
+                <div className="mt-2 bg-slate-50 rounded-lg p-3 border border-slate-200">
+                  <p className="text-xs text-slate-500 mb-2">معاينة:</p>
                   {tab === 'image' ? (
-                    <img src={form.url} alt="" className="max-h-40 mx-auto rounded-lg" />
+                    <img src={form.url} alt="" className="max-h-40 mx-auto rounded-lg shadow-sm" />
                   ) : (
-                    <video src={form.url} controls className="w-full max-h-40 rounded-lg" />
+                    <video src={form.url} controls className="w-full max-h-40 rounded-lg shadow-sm" />
                   )}
                 </div>
               )}
@@ -250,11 +254,11 @@ export default function GalleryTab({ user }: { user: { username: string; role: s
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium mb-1">العنوان (اختياري)</label>
-                <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="عنوان الصورة/الفيديو" className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
+                <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="مثال: اجتماع فريق العمل" className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-medium mb-1">التصنيف</label>
-                <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="general" className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
+                <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="مثال: team" className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
               </div>
             </div>
 

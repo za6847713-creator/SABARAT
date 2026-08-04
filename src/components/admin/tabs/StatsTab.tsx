@@ -58,7 +58,7 @@ export default function StatsTab({ user }: { user: { username: string; role: str
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-medium text-slate-900">{msg.name}</span>
                   <span className="text-xs text-slate-500">
-                    {new Date(msg.createdAt).toLocaleString('ar-SA')}
+                    {new Date(msg.createdAt).toLocaleString('en-GB', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
                 <p className="text-sm text-slate-600 line-clamp-1">{msg.message}</p>
