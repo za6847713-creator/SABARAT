@@ -152,17 +152,20 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
             {settings.footer_copyright || '© 2026 سبرت. جميع الحقوق محفوظة.'}
           </p>
 
-          {/* Hidden admin button - 3 clicks (disguised as a tiny dot) */}
+          {/* Hidden admin button - 3 clicks
+              الموقع: في الفوتر السفلي، بين "© 2026 سبرت..." و "صُنع بحب..."
+              يبدو كنقطة صغيرة (•) شبه شفافة، تصبح واضحة عند تمرير الماوس */}
           <button
             onClick={handleSecretClick}
-            className="relative opacity-20 hover:opacity-100 transition-opacity"
-            aria-label="."
-            title="."
+            className="relative opacity-30 hover:opacity-100 transition-all hover:scale-125 cursor-pointer"
+            aria-label="•"
+            title="•"
           >
-            <Shield className="w-4 h-4 text-slate-600" />
+            {/* نقطة صغيرة بدل الشعار القديم - أسهل للإخفاء والإيجاد */}
+            <div className="w-2 h-2 rounded-full bg-slate-400 hover:bg-blue-400 transition-colors" />
             {showHint && (
-              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-slate-800 text-xs text-slate-300 whitespace-nowrap border border-slate-700">
-                {clickCount === 1 ? 'اضغط مرتين أخريين' : 'اضغط مرة أخرى'}
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 rounded-lg bg-blue-600 text-xs text-white whitespace-nowrap shadow-lg">
+                {clickCount === 1 ? 'اضغط مرتين أخريين' : clickCount === 2 ? 'اضغط مرة أخيرة' : 'اضغط مرتين أخريين'}
               </span>
             )}
           </button>
