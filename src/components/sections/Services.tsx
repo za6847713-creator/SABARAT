@@ -16,7 +16,7 @@ export default function Services({ services, settings }: { services: Service[]; 
   const { ref, inView } = useInView<HTMLDivElement>(0.1)
 
   return (
-    <section id="services" ref={ref} className="py-24 bg-white relative overflow-hidden snap-start">
+    <section id="services" ref={ref} className="py-14 bg-white relative overflow-hidden snap-start">
       <div className="absolute top-0 right-0 w-1/2 h-full opacity-5">
         <div className="w-full h-full"
           style={{
@@ -31,7 +31,7 @@ export default function Services({ services, settings }: { services: Service[]; 
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.services_badge || 'خدماتنا'}

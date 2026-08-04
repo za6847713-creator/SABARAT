@@ -16,7 +16,7 @@ export default function Stats({ stats, settings }: { stats: Stat[]; settings: Re
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
 
   return (
-    <section ref={ref} className="py-20 relative overflow-hidden bg-gradient-to-b from-white to-blue-50 snap-start">
+    <section ref={ref} className="py-12 relative overflow-hidden bg-gradient-to-b from-white to-blue-50 snap-start">
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-0 left-0 w-full h-full"
           style={{
@@ -31,7 +31,7 @@ export default function Stats({ stats, settings }: { stats: Stat[]; settings: Re
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.stats_badge || 'إنجازاتنا'}

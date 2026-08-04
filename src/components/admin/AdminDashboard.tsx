@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { LayoutDashboard, MessageSquare, Briefcase, FileText, Star, Settings, Key, MessageCircle, Plus, Bot, Palette } from 'lucide-react'
+import { LayoutDashboard, MessageSquare, Briefcase, FileText, Star, Settings, Key, MessageCircle, Plus, Bot, Palette, ImageIcon } from 'lucide-react'
 import StatsTab from './tabs/StatsTab'
 import MessagesTab from './tabs/MessagesTab'
 import ServicesTab from './tabs/ServicesTab'
@@ -14,6 +14,7 @@ import CommentsTab from './tabs/CommentsTab'
 import CustomSectionsTab from './tabs/CustomSectionsTab'
 import AITab from './tabs/AITab'
 import BackgroundsTab from './tabs/BackgroundsTab'
+import MediaBlocksTab from './tabs/MediaBlocksTab'
 
 interface AdminDashboardProps {
   user: { username: string; role: string }
@@ -30,6 +31,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     { id: 'blog', label: 'المدونة', icon: FileText, short: 'مدونة', roles: ['super', 'user'] },
     { id: 'testimonials', label: 'الشهادات', icon: Star, short: 'شهادات', roles: ['super', 'user'] },
     { id: 'comments', label: 'التعليقات', icon: MessageCircle, short: 'تعليقات', roles: ['super', 'commenter'] },
+    { id: 'media', label: 'صور وفيديوهات', icon: ImageIcon, short: 'وسائط', roles: ['super', 'user'] },
     { id: 'sections', label: 'أقسام مخصصة', icon: Plus, short: 'أقسام', roles: ['super', 'user'] },
     { id: 'backgrounds', label: 'الخلفيات', icon: Palette, short: 'خلفيات', roles: ['super', 'user'] },
     { id: 'ai', label: 'الذكاء الاصطناعي', icon: Bot, short: 'AI', roles: ['super', 'user'] },
@@ -77,6 +79,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           {activeTab === 'blog' && <BlogTab user={user} />}
           {activeTab === 'testimonials' && <TestimonialsTab user={user} />}
           {activeTab === 'comments' && <CommentsTab user={user} />}
+          {activeTab === 'media' && <MediaBlocksTab user={user} />}
           {activeTab === 'sections' && <CustomSectionsTab user={user} />}
           {activeTab === 'backgrounds' && <BackgroundsTab user={user} />}
           {activeTab === 'ai' && <AITab user={user} />}

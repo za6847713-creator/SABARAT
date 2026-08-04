@@ -43,13 +43,13 @@ export default function CaseStudy({ settings }: { settings: Record<string, strin
   ]
 
   return (
-    <section id="case-study" ref={ref} className="py-24 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start">
+    <section id="case-study" ref={ref} className="py-14 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start">
       <div className="container mx-auto px-6 relative">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.case_study_badge || 'دراسة حالة'}
@@ -71,7 +71,7 @@ export default function CaseStudy({ settings }: { settings: Record<string, strin
               initial={{ opacity: 0, x: index % 2 === 0 ? 50 : -50 }}
               animate={inView ? { opacity: 1, x: 0 } : {}}
               transition={{ duration: 0.6, delay: index * 0.3 }}
-              className={`relative flex items-center mb-16 ${
+              className={`relative flex items-center mb-10 ${
                 index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
               }`}
             >

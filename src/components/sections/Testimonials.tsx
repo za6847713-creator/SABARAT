@@ -39,7 +39,7 @@ export default function Testimonials({ testimonials, settings }: { testimonials:
   const goPrev = () => goTo((index - 1 + testimonials.length) % testimonials.length, -1)
 
   return (
-    <section id="testimonials" className="py-24 bg-white relative overflow-hidden snap-start">
+    <section id="testimonials" className="py-14 bg-white relative overflow-hidden snap-start">
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-72 h-72 rounded-full bg-blue-100/50 blur-3xl" />
       <div className="absolute top-1/2 right-0 -translate-y-1/2 w-72 h-72 rounded-full bg-cyan-100/50 blur-3xl" />
 
@@ -48,7 +48,7 @@ export default function Testimonials({ testimonials, settings }: { testimonials:
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.testimonials_badge || 'آراء عملائنا'}

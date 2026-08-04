@@ -100,7 +100,8 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
           >
             {authed && user ? (
               <>
-                {/* Top bar - only visible after auth */}
+                {/* Top bar - only visible after auth
+                    Stealth mode: super admin's username is hidden, shown as "مدير" */}
                 <div className="gradient-bg px-4 md:px-6 py-2 md:py-3 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2 md:gap-3">
                     <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
@@ -109,11 +110,16 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     <div>
                       <h2 className="text-white font-bold text-sm md:text-base">لوحة التحكم</h2>
                       <div className="flex items-center gap-2 text-white/80 text-[10px] md:text-xs">
-                        <span>{user.username}</span>
+                        {/* Stealth: hide super admin's username, show "مدير" instead */}
+                        <span>{user.role === 'super' ? 'مدير' : user.username}</span>
                         <span className={`px-1.5 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold ${
-                          user.role === 'super' ? 'bg-yellow-400 text-yellow-900' : 'bg-white/20'
+                          user.role === 'super'
+                            ? 'bg-white/20 text-white' /* No special marker for super - hidden */
+                            : user.role === 'commenter'
+                              ? 'bg-white/20'
+                              : 'bg-white/20'
                         }`}>
-                          {user.role === 'super' ? '👑 أعلى' : user.role === 'commenter' ? '💬 تعليقات' : '👤 مدير'}
+                          {user.role === 'commenter' ? '💬 تعليقات' : '👤 مدير'}
                         </span>
                       </div>
                     </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Check, X, Trash2, Clock, CheckCircle, XCircle, MessageCircle } from 'lucide-react'
+import { Check, X, Trash2, Clock, CheckCircle, XCircle, MessageCircle, AlertCircle } from 'lucide-react'
 
 export default function CommentsTab({ user }: { user: { username: string; role: string } }) {
   const [comments, setComments] = useState<any[]>([])
@@ -24,24 +24,30 @@ export default function CommentsTab({ user }: { user: { username: string; role: 
       body: JSON.stringify({ id, action }),
     })
     const data = await res.json()
-    if (data.success) load()
-    else alert(data.error || 'فشل')
+    if (data.success) {
+      load()
+    } else {
+      alert(data.error || 'فشل')
+    }
   }
 
   const filtered = filter === 'all' ? comments : comments.filter(c => c.status === filter)
 
   const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
     pending: { label: 'بانتظار', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
-    approved: { label: 'مقبول', color: 'bg-green-100 text-green-700', icon: CheckCircle },
+    pre_approved: { label: 'موافقة مبدئية', color: 'bg-blue-100 text-blue-700', icon: CheckCircle },
+    approved: { label: 'منشور', color: 'bg-green-100 text-green-700', icon: CheckCircle },
     rejected: { label: 'مرفوض', color: 'bg-red-100 text-red-700', icon: XCircle },
   }
 
+  const isSuper = user.role === 'super'
+
   return (
     <div>
-      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
         <h2 className="text-xl md:text-2xl font-bold">التعليقات ({comments.length})</h2>
         <div className="flex gap-1 flex-wrap">
-          {['all', 'pending', 'approved', 'rejected'].map(f => (
+          {['all', 'pending', 'pre_approved', 'approved', 'rejected'].map(f => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -55,13 +61,16 @@ export default function CommentsTab({ user }: { user: { username: string; role: 
         </div>
       </div>
 
-      {user.role === 'super' && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-4">
-          <p className="text-yellow-800 text-xs md:text-sm">
-            👑 أنت السلطة العليا. فقط أنت من يمكنه قبول أو رفض التعليقات.
-          </p>
-        </div>
-      )}
+      {/* Info banner */}
+      <div className={`rounded-xl p-3 mb-3 text-xs md:text-sm ${
+        isSuper ? 'bg-yellow-50 border border-yellow-200 text-yellow-800' : 'bg-blue-50 border border-blue-200 text-blue-800'
+      }`}>
+        {isSuper ? (
+          <span>👑 <strong>السلطة العليا</strong>: يمكنك الموافقة المبدئية + النشر النهائي. لا أحد غيرك يستطيع نشر التعليقات.</span>
+        ) : (
+          <span>👤 <strong>مدير عادي</strong>: يمكنك الموافقة المبدئية فقط. النشر النهائي يتطلب موافقة السلطة العليا.</span>
+        )}
+      </div>
 
       {loading ? (
         <div className="text-center py-8 text-slate-500">جاري التحميل...</div>
@@ -89,15 +98,33 @@ export default function CommentsTab({ user }: { user: { username: string; role: 
                       </span>
                     </div>
                     <p className="text-sm text-slate-700 whitespace-pre-wrap">{c.message}</p>
+                    {(c.preApprovedBy || c.approvedBy) && (
+                      <p className="text-xs text-slate-400 mt-1">
+                        {c.preApprovedBy && `موافقة مبدئية: ${c.preApprovedBy}`}
+                        {c.preApprovedBy && c.approvedBy && ' • '}
+                        {c.approvedBy && `نشر بواسطة: ${c.approvedBy}`}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex gap-1">
-                    {c.status !== 'approved' && (
+                  <div className="flex gap-1 flex-shrink-0">
+                    {/* Pending → can pre-approve (regular admin) or approve (super) */}
+                    {c.status === 'pending' && (
+                      <button
+                        onClick={() => updateStatus(c.id, isSuper ? 'approve' : 'pre_approve')}
+                        className="w-8 h-8 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 flex items-center justify-center"
+                        title={isSuper ? 'نشر' : 'موافقة مبدئية'}
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                    )}
+                    {/* Pre-approved → only super can publish */}
+                    {c.status === 'pre_approved' && isSuper && (
                       <button
                         onClick={() => updateStatus(c.id, 'approve')}
                         className="w-8 h-8 rounded-lg bg-green-50 text-green-600 hover:bg-green-100 flex items-center justify-center"
-                        title="قبول"
+                        title="نشر نهائي"
                       >
-                        <Check className="w-4 h-4" />
+                        <CheckCircle className="w-4 h-4" />
                       </button>
                     )}
                     {c.status !== 'rejected' && (

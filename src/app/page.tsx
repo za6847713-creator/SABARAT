@@ -10,53 +10,10 @@ import Testimonials from '@/components/sections/Testimonials'
 import Contact from '@/components/sections/Contact'
 import Comments from '@/components/sections/Comments'
 import CustomSectionRenderer from '@/components/sections/CustomSectionRenderer'
+import MediaBlockRenderer from '@/components/sections/MediaBlockRenderer'
 import Footer from '@/components/sections/Footer'
 import Chatbot from '@/components/chatbot/Chatbot'
 import AdminPanel from '@/components/admin/AdminPanel'
-
-interface Service {
-  id: string
-  title: string
-  description: string
-  icon: string
-}
-
-interface Testimonial {
-  id: string
-  name: string
-  role: string
-  content: string
-  image: string | null
-  rating: number
-}
-
-interface Stat {
-  id: string
-  key: string
-  label: string
-  value: number
-  icon: string | null
-}
-
-interface Comment {
-  id: string
-  name: string
-  message: string
-  createdAt: string
-}
-
-interface CustomSection {
-  id: string
-  title: string
-  subtitle: string | null
-  content: string
-  layout: string
-  bgImage: string | null
-  bgColor: string | null
-  textColor: string | null
-  mediaUrls: string | null
-  order: number
-}
 
 export default function Home() {
   const [data, setData] = useState<any>(null)
@@ -83,9 +40,9 @@ export default function Home() {
     )
   }
 
-  const s = data.settings
+  const s = data.settings || {}
   const show = (key: string) => s[key] !== '0'
-  // Page mode: "scroll" (default, long page) or "snap" (snap scrolling)
+  const mediaBlocks = data.mediaBlocks || []
   const pageMode = s.page_mode || 'scroll'
   const isSnap = pageMode === 'snap'
 
@@ -94,20 +51,34 @@ export default function Home() {
       <Header settings={s} />
 
       {show('show_hero') && <Hero settings={s} />}
-      {show('show_stats') && <Stats stats={data.stats} settings={s} backgrounds={data.backgrounds} />}
-      {show('show_services') && <Services services={data.services} settings={s} backgrounds={data.backgrounds} />}
-      {show('show_case_study') && <CaseStudy settings={s} backgrounds={data.backgrounds} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_hero" />
+
+      {show('show_stats') && <Stats stats={data.stats || []} settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_stats" />
+
+      {show('show_services') && <Services services={data.services || []} settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_services" />
+
+      {show('show_case_study') && <CaseStudy settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_case_study" />
 
       {/* Render custom sections in their defined order */}
-      {data.customSections?.map((cs: CustomSection) => (
+      {data.customSections?.map((cs: any) => (
         <CustomSectionRenderer key={cs.id} section={cs} />
       ))}
 
-      {show('show_testimonials') && <Testimonials testimonials={data.testimonials} settings={s} backgrounds={data.backgrounds} />}
-      {show('show_contact') && <Contact services={data.services} settings={s} backgrounds={data.backgrounds} />}
+      {show('show_testimonials') && <Testimonials testimonials={data.testimonials || []} settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_testimonials" />
 
-      {show('show_comments') && <Comments comments={data.comments} settings={s} backgrounds={data.backgrounds} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="before_contact" />
+      {show('show_contact') && <Contact services={data.services || []} settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_contact" />
 
+      <MediaBlockRenderer blocks={mediaBlocks} position="before_comments" />
+      {show('show_comments') && <Comments comments={data.comments || []} settings={s} backgrounds={data.backgrounds || {}} />}
+      <MediaBlockRenderer blocks={mediaBlocks} position="after_comments" />
+
+      <MediaBlockRenderer blocks={mediaBlocks} position="before_footer" />
       <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
 
       {show('show_chatbot') && <Chatbot settings={s} />}

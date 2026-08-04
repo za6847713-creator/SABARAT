@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Save, Loader2, Eye, EyeOff, Settings as SettingsIcon } from 'lucide-react'
 
-export default function SettingsTab() {
+export default function SettingsTab({ user }: { user: { username: string; role: string } }) {
   const [settings, setSettings] = useState<Record<string, string>>({})
   const [stats, setStats] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -50,6 +50,7 @@ export default function SettingsTab() {
     { id: 'sections', label: 'إظهار/إخفاء' },
     { id: 'page', label: 'وضع الصفحة' },
     { id: 'comments', label: 'التعليقات' },
+    { id: 'codes', label: 'رموز الدخول', superOnly: true },
     { id: 'brand', label: 'الشعار' },
     { id: 'hero', label: 'Hero' },
     { id: 'stats', label: 'الإحصائيات' },
@@ -61,7 +62,7 @@ export default function SettingsTab() {
     { id: 'chatbot', label: 'البوت' },
     { id: 'contact_info', label: 'معلومات' },
     { id: 'social', label: 'سوشيال' },
-  ]
+  ].filter(s => !s.superOnly || user.role === 'super')
 
   const sectionVisibility = [
     { key: 'show_hero', label: 'القسم الرئيسي (Hero)' },
@@ -156,6 +157,54 @@ export default function SettingsTab() {
             <Field label="الشارة" value={settings.comments_badge || ''} onChange={(v) => update('comments_badge', v)} />
             <Field label="العنوان" value={settings.comments_title || ''} onChange={(v) => update('comments_title', v)} />
             <Field label="الوصف" value={settings.comments_subtitle || ''} onChange={(v) => update('comments_subtitle', v)} />
+          </div>
+        )}
+
+        {section === 'codes' && (
+          <div className="space-y-4">
+            <h3 className="font-bold mb-3">رموز الدخول</h3>
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-3">
+              <p className="text-yellow-800 text-xs md:text-sm">
+                👑 <strong>خاص بالسلطة العليا فقط</strong> — يمكنك تغيير رمز المدير العادي من هنا. لا أحد غيرك يستطيع ذلك.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">رمز المدير العادي</label>
+              <input
+                type="text"
+                value={settings.regular_admin_code || 'spert2026'}
+                onChange={(e) => update('regular_admin_code', e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 font-mono"
+                dir="ltr"
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                هذا الرمز يستخدم للمدير العادي (موافقة مبدئية على التعليقات فقط).
+                عند تغييره، سيُحدّث تلقائياً في قاعدة البيانات عند الحفظ.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 rounded-lg p-3">
+              <p className="text-xs text-slate-600">
+                💡 <strong>معلومة</strong>: رمز السلطة العليا لا يمكن تغييره من هنا.
+                يتم تغييره من تبويب "كلمة المرور" داخل لوحة التحكم.
+              </p>
+            </div>
+
+            <button onClick={async () => {
+              const newCode = settings.regular_admin_code || 'spert2026'
+              // Update the admin user's password in DB
+              const res = await fetch('/api/admin/update-regular-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: newCode }),
+              })
+              const data = await res.json()
+              if (data.success) alert('تم تحديث رمز المدير العادي بنجاح ✓')
+              else alert(data.error || 'فشل')
+            }} className="btn-blue px-4 py-2 rounded-lg font-medium text-sm">
+              تطبيق رمز المدير العادي
+            </button>
           </div>
         )}
 

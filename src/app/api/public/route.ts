@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 
 export async function GET() {
   try {
+    // Use individual try/catch for new models that might not exist in cached Prisma client
     const [services, testimonials, stats, settings, posts, comments, customSections, backgrounds] = await Promise.all([
       db.service.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
       db.testimonial.findMany({ where: { active: true }, orderBy: { createdAt: 'desc' } }),
@@ -13,6 +14,19 @@ export async function GET() {
       db.customSection.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
       db.sectionBackground.findMany(),
     ])
+
+    // mediaBlocks may fail if Prisma client wasn't regenerated - wrap in try/catch
+    let mediaBlocks: any[] = []
+    try {
+      if ((db as any).mediaBlock) {
+        mediaBlocks = await (db as any).mediaBlock.findMany({
+          where: { active: true },
+          orderBy: [{ position: 'asc' }, { order: 'asc' }],
+        })
+      }
+    } catch (e) {
+      console.log('mediaBlock not available yet, using empty array')
+    }
 
     const settingsObj = settings.reduce((acc, s) => {
       acc[s.key] = s.value
@@ -38,6 +52,7 @@ export async function GET() {
       comments,
       customSections,
       backgrounds: bgObj,
+      mediaBlocks,
     })
   } catch (e) {
     console.error('Public API error:', e)

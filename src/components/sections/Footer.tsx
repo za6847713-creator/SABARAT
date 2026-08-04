@@ -25,16 +25,15 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
 
   // 3 clicks to open admin (was 2)
   const handleSecretClick = () => {
-    setClickCount((prev) => {
-      const next = prev + 1
-      if (next >= 3) {
-        onOpenAdmin()
-        return 0
-      }
+    const next = clickCount + 1
+    if (next >= 3) {
+      setClickCount(0)
+      onOpenAdmin()
+    } else {
+      setClickCount(next)
       setShowHint(true)
       setTimeout(() => setShowHint(false), 2000)
-      return next
-    })
+    }
   }
 
   const socialLinks = [

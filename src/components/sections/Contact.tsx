@@ -39,7 +39,7 @@ export default function Contact({ services, settings }: { services: Service[]; s
   }
 
   return (
-    <section id="contact" className="py-24 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start">
+    <section id="contact" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start">
       <div className="absolute inset-0 opacity-30">
         <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-200 blur-3xl" />
         <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-cyan-200 blur-3xl" />
@@ -50,7 +50,7 @@ export default function Contact({ services, settings }: { services: Service[]; s
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-10"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.contact_badge || 'تواصل معنا'}

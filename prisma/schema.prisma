@@ -1,4 +1,4 @@
-// Prisma schema for Spert website (v3 - full customization)
+// Prisma schema for Spert website (v4 - media blocks + 2-level approval + security)
 generator client {
   provider = "prisma-client-js"
 }
@@ -12,7 +12,7 @@ model AdminUser {
   id        String   @id @default(cuid())
   username  String   @unique
   password  String
-  role      String   @default("user") // "super" = Muhammad, "user" = normal admin, "commenter" = comment moderator
+  role      String   @default("user") // "super" | "user" | "commenter"
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -92,40 +92,69 @@ model ChatbotResponse {
   createdAt DateTime @default(now())
 }
 
-// === NEW: Comments system ===
+// === Comments with 2-level approval ===
 model Comment {
-  id         String   @id @default(cuid())
-  name       String
-  message    String
-  status     String   @default("pending") // pending | approved | rejected
-  approvedBy String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  message        String
+  // pending → pre_approved (by regular admin) → approved (by super admin)
+  // pending → rejected (by either)
+  status         String   @default("pending") // pending | pre_approved | approved | rejected
+  preApprovedBy  String?
+  approvedBy     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
-// === NEW: Custom sections (user can add/edit/delete) ===
 model CustomSection {
   id          String   @id @default(cuid())
   title       String
   subtitle    String?
   content     String
-  layout      String   @default("standard") // standard | split | cards | video
+  layout      String   @default("standard")
   bgImage     String?
   bgColor     String?
   textColor   String?
-  mediaUrls   String?  // JSON array of media URLs
+  mediaUrls   String?
   order       Int      @default(0)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
-// === NEW: Per-section backgrounds (override defaults) ===
 model SectionBackground {
   id         String @id @default(cuid())
-  sectionKey String @unique // hero, stats, services, case_study, testimonials, contact, footer
+  sectionKey String @unique
   bgImage    String?
   bgColor    String?
   textColor  String?
-  overlay    String? // overlay color for bg image (rgba)
+  overlay    String?
+}
+
+// === NEW: Media Blocks - place images/videos anywhere on the page ===
+model MediaBlock {
+  id          String   @id @default(cuid())
+  type        String   // "image" | "video"
+  url         String
+  caption     String?
+  // Position on the page: after_hero, after_stats, after_services, after_case_study,
+  // after_testimonials, before_contact, after_contact, before_comments, after_comments, before_footer
+  position    String   @default("after_hero")
+  // Size: small | medium | large | full
+  size        String   @default("large")
+  // Alignment: left | center | right
+  alignment   String   @default("center")
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// === NEW: Login attempts tracking (security) ===
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  code      String?  // hashed attempt code (first 4 chars only)
+  success   Boolean
+  timestamp DateTime @default(now())
 }

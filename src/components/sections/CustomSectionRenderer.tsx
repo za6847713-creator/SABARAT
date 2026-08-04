@@ -22,7 +22,7 @@ export default function CustomSectionRenderer({ section }: { section: CustomSect
 
   return (
     <section
-      className="py-20 relative overflow-hidden snap-start"
+      className="py-12 relative overflow-hidden snap-start"
       style={{
         backgroundColor: section.bgColor || '#ffffff',
         color: section.textColor || '#0f172a',

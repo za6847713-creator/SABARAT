@@ -50,7 +50,7 @@ export default function Comments({ comments, settings, backgrounds }: CommentsPr
   return (
     <section
       id="comments"
-      className="py-20 relative overflow-hidden snap-start"
+      className="py-12 relative overflow-hidden snap-start"
       style={{
         backgroundColor: bg?.bgColor || '#f8fafc',
         color: bg?.textColor || '#0f172a',
@@ -68,7 +68,7 @@ export default function Comments({ comments, settings, backgrounds }: CommentsPr
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="text-center mb-8"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
             {settings.comments_badge || 'مشاركة الزوار'}
