@@ -9,7 +9,7 @@ interface Service {
   title: string
 }
 
-export default function Contact({ services, settings }: { services: Service[]; settings: Record<string, string> }) {
+export default function Contact({ services, settings, backgrounds }: { services: Service[]; settings: Record<string, string>; backgrounds?: Record<string, any> }) {
   const [form, setForm] = useState({ name: '', phone: '', service: '', message: '' })
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [autoReply, setAutoReply] = useState('')
@@ -38,9 +38,21 @@ export default function Contact({ services, settings }: { services: Service[]; s
     }
   }
 
+  const bg = backgrounds?.contact
+  const bgStyle: React.CSSProperties = {}
+  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
+  if (bg?.bgImage) {
+    bgStyle.backgroundImage = `url(${bg.bgImage})`
+    bgStyle.backgroundSize = 'cover'
+    bgStyle.backgroundPosition = 'center'
+  }
+
   return (
-    <section id="contact" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start">
-      <div className="absolute inset-0 opacity-30">
+    <section id="contact" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start" style={bgStyle}>
+      {bg?.bgImage && bg?.overlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
+      )}
+      <div className="absolute inset-0 opacity-30 pointer-events-none">
         <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-200 blur-3xl" />
         <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-cyan-200 blur-3xl" />
       </div>

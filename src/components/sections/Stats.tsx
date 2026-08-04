@@ -12,12 +12,25 @@ interface Stat {
   icon: string | null
 }
 
-export default function Stats({ stats, settings }: { stats: Stat[]; settings: Record<string, string> }) {
+export default function Stats({ stats, settings, backgrounds }: { stats: Stat[]; settings: Record<string, string>; backgrounds?: Record<string, any> }) {
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
 
+  const bg = backgrounds?.stats
+  const bgStyle: React.CSSProperties = {}
+  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
+  if (bg?.bgImage) {
+    bgStyle.backgroundImage = `url(${bg.bgImage})`
+    bgStyle.backgroundSize = 'cover'
+    bgStyle.backgroundPosition = 'center'
+  }
+  const textStyle: React.CSSProperties = bg?.textColor ? { color: bg.textColor } : {}
+
   return (
-    <section ref={ref} className="py-12 relative overflow-hidden bg-gradient-to-b from-white to-blue-50 snap-start">
-      <div className="absolute inset-0 opacity-5">
+    <section ref={ref} className="py-12 relative overflow-hidden snap-start" style={bgStyle}>
+      {bg?.bgImage && bg?.overlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
+      )}
+      <div className="absolute inset-0 opacity-5 pointer-events-none">
         <div className="absolute top-0 left-0 w-full h-full"
           style={{
             backgroundImage: 'radial-gradient(circle, #0066ff 1px, transparent 1px)',
@@ -26,7 +39,7 @@ export default function Stats({ stats, settings }: { stats: Stat[]; settings: Re
         />
       </div>
 
-      <div className="container mx-auto px-6 relative">
+      <div className="container mx-auto px-6 relative" style={textStyle}>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}

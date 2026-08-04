@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-  ArrowRight, ArrowLeft, Check, Star, Zap, Clock, Award,
-  ChevronDown, ChevronLeft, MessageCircle, Sparkles
+  ArrowLeft, Check, Clock, ChevronDown, MessageCircle, Sparkles, Home, Menu, X
 } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
+import Header from '@/components/sections/Header'
 
 interface ServiceDetailData {
   service: {
@@ -33,6 +33,16 @@ interface ServiceDetailData {
 export default function ServiceDetailClient({ data }: { data: ServiceDetailData }) {
   const { service, detail } = data
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [settings, setSettings] = useState<Record<string, string>>({})
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  // Load settings
+  useEffect(() => {
+    fetch('/api/public')
+      .then(r => r.json())
+      .then(d => setSettings(d.settings || {}))
+      .catch(() => {})
+  }, [])
 
   const IconComponent = (LucideIcons as any)[service.icon] || LucideIcons.Sparkles
 
@@ -45,11 +55,22 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
   const faqs = detail?.faqs || []
   const ctaText = detail?.ctaText || `ابدأ مشروع ${service.title} معنا`
 
+  const navLinks = [
+    { href: '/#services', label: 'خدماتنا' },
+    { href: '/#case-study', label: 'دراسة حالة' },
+    { href: '/#gallery', label: 'معرض الصور' },
+    { href: '/#videos', label: 'الفيديوهات' },
+    { href: '/#testimonials', label: 'آراء العملاء' },
+    { href: '/#contact', label: 'تواصل معنا' },
+  ]
+
   return (
     <main className="min-h-screen bg-white">
+      <Header settings={settings} />
+
       {/* === HERO === */}
       <section
-        className="relative min-h-[70vh] flex items-center justify-center overflow-hidden py-20"
+        className="relative min-h-[80vh] flex items-center justify-center overflow-hidden py-20"
         style={{
           backgroundColor: detail?.bgColor || '#f0f7ff',
           color: detail?.textColor || '#0a1929',
@@ -58,26 +79,26 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
         {/* Animated background */}
         <div className="absolute inset-0 mesh-bg opacity-50" />
         <motion.div
-          className="absolute top-20 right-20 w-72 h-72 rounded-full blur-3xl"
+          className="absolute top-20 right-20 w-72 h-72 rounded-full blur-3xl floating"
           style={{ background: 'radial-gradient(circle, rgba(0,102,255,0.3) 0%, transparent 70%)' }}
           animate={{ x: [0, 50, 0], y: [0, 30, 0], scale: [1, 1.2, 1] }}
           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.div
-          className="absolute bottom-20 left-20 w-96 h-96 rounded-full blur-3xl"
+          className="absolute bottom-20 left-20 w-96 h-96 rounded-full blur-3xl floating"
           style={{ background: 'radial-gradient(circle, rgba(0,184,255,0.3) 0%, transparent 70%)' }}
           animate={{ x: [0, -50, 0], y: [0, -30, 0], scale: [1, 1.3, 1] }}
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
         />
 
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          {/* Back link */}
+        <div className="container mx-auto px-6 relative z-10 text-center pt-20">
+          {/* Back to home button - subtle */}
           <Link
-            href="/#services"
+            href="/"
             className="inline-flex items-center gap-2 mb-8 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm text-blue-700 text-sm font-medium border border-blue-200 hover:bg-white transition-all"
           >
-            <ArrowRight className="w-4 h-4" />
-            <span>العودة للخدمات</span>
+            <Home className="w-4 h-4" />
+            <span>العودة للرئيسية</span>
           </Link>
 
           {/* Icon */}
@@ -85,7 +106,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ duration: 0.8, type: 'spring' }}
-            className="w-24 h-24 rounded-3xl gradient-bg-modern flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-blue-500/40"
+            className="w-24 h-24 rounded-3xl gradient-bg-modern flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-blue-500/40 glow-pulse"
           >
             <IconComponent className="w-12 h-12 text-white" />
           </motion.div>
@@ -97,7 +118,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-5xl md:text-7xl font-black mb-6 leading-tight"
           >
-            <span className="gradient-text">{heroTitle}</span>
+            <span className="gradient-text-animated">{heroTitle}</span>
           </motion.h1>
 
           {/* Subtitle */}
@@ -136,7 +157,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
 
       {/* === OVERVIEW === */}
       {overview && (
-        <section id="overview" className="py-20 bg-white">
+        <section id="overview" className="py-20 bg-white snap-start">
           <div className="container mx-auto px-6 max-w-4xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -168,7 +189,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
 
       {/* === FEATURES === */}
       {features.length > 0 && (
-        <section className="py-20 bg-gradient-to-b from-white to-blue-50">
+        <section className="py-20 bg-gradient-to-b from-white to-blue-50 snap-start">
           <div className="container mx-auto px-6">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -211,7 +232,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
 
       {/* === PROCESS === */}
       {process.length > 0 && (
-        <section className="py-20 bg-white">
+        <section className="py-20 bg-white snap-start">
           <div className="container mx-auto px-6">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -228,7 +249,6 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
             </motion.div>
 
             <div className="max-w-4xl mx-auto relative">
-              {/* Timeline line */}
               <div className="absolute right-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-200 via-blue-400 to-blue-200" />
 
               {process.map((step, i) => (
@@ -239,7 +259,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
                   transition={{ duration: 0.6, delay: i * 0.2 }}
                   className="relative flex items-start mb-12 pr-24"
                 >
-                  <div className="absolute right-0 w-16 h-16 rounded-full gradient-bg-modern flex items-center justify-center shadow-lg border-4 border-white">
+                  <div className="absolute right-0 w-16 h-16 rounded-full gradient-bg-modern flex items-center justify-center shadow-lg border-4 border-white glow-pulse">
                     <span className="text-white font-black text-2xl">{i + 1}</span>
                   </div>
                   <div className="bg-white rounded-2xl p-6 shadow-lg border border-blue-100 flex-1 card-hover">
@@ -263,7 +283,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
 
       {/* === PORTFOLIO === */}
       {portfolio.length > 0 && (
-        <section className="py-20 bg-gradient-to-b from-blue-50 to-white">
+        <section className="py-20 bg-gradient-to-b from-blue-50 to-white snap-start">
           <div className="container mx-auto px-6">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -302,7 +322,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
 
       {/* === FAQs === */}
       {faqs.length > 0 && (
-        <section className="py-20 bg-white">
+        <section className="py-20 bg-white snap-start">
           <div className="container mx-auto px-6 max-w-3xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -351,7 +371,7 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
       )}
 
       {/* === FINAL CTA === */}
-      <section className="py-20 gradient-bg-modern relative overflow-hidden">
+      <section className="py-20 gradient-bg-modern relative overflow-hidden snap-start">
         <div className="absolute inset-0 opacity-10">
           <div className="w-full h-full" style={{
             backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)',

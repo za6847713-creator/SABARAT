@@ -13,7 +13,7 @@ interface Testimonial {
   rating: number
 }
 
-export default function Testimonials({ testimonials, settings }: { testimonials: Testimonial[]; settings: Record<string, string> }) {
+export default function Testimonials({ testimonials, settings, backgrounds }: { testimonials: Testimonial[]; settings: Record<string, string>; backgrounds?: Record<string, any> }) {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(0)
 
@@ -38,10 +38,22 @@ export default function Testimonials({ testimonials, settings }: { testimonials:
   const goNext = () => goTo((index + 1) % testimonials.length, 1)
   const goPrev = () => goTo((index - 1 + testimonials.length) % testimonials.length, -1)
 
+  const bg = backgrounds?.testimonials
+  const bgStyle: React.CSSProperties = {}
+  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
+  if (bg?.bgImage) {
+    bgStyle.backgroundImage = `url(${bg.bgImage})`
+    bgStyle.backgroundSize = 'cover'
+    bgStyle.backgroundPosition = 'center'
+  }
+
   return (
-    <section id="testimonials" className="py-14 bg-white relative overflow-hidden snap-start">
-      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-72 h-72 rounded-full bg-blue-100/50 blur-3xl" />
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-72 h-72 rounded-full bg-cyan-100/50 blur-3xl" />
+    <section id="testimonials" className="py-14 bg-white relative overflow-hidden snap-start" style={bgStyle}>
+      {bg?.bgImage && bg?.overlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
+      )}
+      <div className="absolute top-1/2 left-0 -translate-y-1/2 w-72 h-72 rounded-full bg-blue-100/50 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-72 h-72 rounded-full bg-cyan-100/50 blur-3xl pointer-events-none" />
 
       <div className="container mx-auto px-6 relative">
         <motion.div

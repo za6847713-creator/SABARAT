@@ -13,15 +13,28 @@ interface Service {
   icon: string
 }
 
-export default function Services({ services, settings }: { services: Service[]; settings: Record<string, string> }) {
+export default function Services({ services, settings, backgrounds }: { services: Service[]; settings: Record<string, string>; backgrounds?: Record<string, any> }) {
   const { ref, inView } = useInView<HTMLDivElement>(0.1)
 
-  return (
-    <section id="services" ref={ref} className="py-14 bg-white relative overflow-hidden snap-start">
-      {/* Modern mesh background */}
-      <div className="absolute inset-0 mesh-bg opacity-30" />
+  const bg = backgrounds?.services
+  const bgStyle: React.CSSProperties = {}
+  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
+  if (bg?.bgImage) {
+    bgStyle.backgroundImage = `url(${bg.bgImage})`
+    bgStyle.backgroundSize = 'cover'
+    bgStyle.backgroundPosition = 'center'
+  }
+  const textStyle: React.CSSProperties = bg?.textColor ? { color: bg.textColor } : {}
 
-      <div className="container mx-auto px-6 relative">
+  return (
+    <section id="services" ref={ref} className="py-14 bg-white relative overflow-hidden snap-start" style={bgStyle}>
+      {bg?.bgImage && bg?.overlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
+      )}
+      {/* Modern mesh background */}
+      <div className="absolute inset-0 mesh-bg opacity-30 pointer-events-none" />
+
+      <div className="container mx-auto px-6 relative" style={textStyle}>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}

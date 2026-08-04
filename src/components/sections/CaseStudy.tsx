@@ -4,8 +4,18 @@ import { motion } from 'framer-motion'
 import { useInView } from '@/hooks/use-count-up'
 import { Target, Lightbulb, TrendingUp, Heart, Eye } from 'lucide-react'
 
-export default function CaseStudy({ settings }: { settings: Record<string, string> }) {
+export default function CaseStudy({ settings, backgrounds }: { settings: Record<string, string>; backgrounds?: Record<string, any> }) {
   const { ref, inView } = useInView<HTMLDivElement>(0.15)
+
+  const bg = backgrounds?.case_study
+  const bgStyle: React.CSSProperties = {}
+  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
+  if (bg?.bgImage) {
+    bgStyle.backgroundImage = `url(${bg.bgImage})`
+    bgStyle.backgroundSize = 'cover'
+    bgStyle.backgroundPosition = 'center'
+  }
+  const textStyle: React.CSSProperties = bg?.textColor ? { color: bg.textColor } : {}
 
   const steps = [
     {
@@ -43,8 +53,11 @@ export default function CaseStudy({ settings }: { settings: Record<string, strin
   ]
 
   return (
-    <section id="case-study" ref={ref} className="py-14 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start">
-      <div className="container mx-auto px-6 relative">
+    <section id="case-study" ref={ref} className="py-14 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start" style={bgStyle}>
+      {bg?.bgImage && bg?.overlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
+      )}
+      <div className="container mx-auto px-6 relative" style={textStyle}>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
