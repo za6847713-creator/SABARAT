@@ -129,25 +129,25 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
           <div className="space-y-3">
             <h3 className="font-bold mb-3">وضع عرض الصفحة</h3>
             <div>
-              <label className="block text-sm font-medium mb-2">طريقة التمرير</label>
+              <label className="block text-sm font-medium mb-2">طريقة عرض الموقع</label>
               <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => update('page_mode', 'snap')}
+                  className={`p-3 rounded-lg border-2 text-right transition-all ${
+                    (settings.page_mode || 'snap') === 'snap' ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
+                  }`}
+                >
+                  <div className="font-bold text-sm">صفحات متنقلة (قصيرة)</div>
+                  <div className="text-xs text-slate-500 mt-1">انتقال سلس بين الأقسام - موصى به</div>
+                </button>
                 <button
                   onClick={() => update('page_mode', 'scroll')}
                   className={`p-3 rounded-lg border-2 text-right transition-all ${
-                    (settings.page_mode || 'scroll') === 'scroll' ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
+                    settings.page_mode === 'scroll' ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
                   }`}
                 >
                   <div className="font-bold text-sm">صفحة طويلة</div>
                   <div className="text-xs text-slate-500 mt-1">تمرير عادي لأسفل</div>
-                </button>
-                <button
-                  onClick={() => update('page_mode', 'snap')}
-                  className={`p-3 rounded-lg border-2 text-right transition-all ${
-                    settings.page_mode === 'snap' ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
-                  }`}
-                >
-                  <div className="font-bold text-sm">أقسام متحركة</div>
-                  <div className="text-xs text-slate-500 mt-1">انتقال بين الأقسام</div>
                 </button>
               </div>
             </div>

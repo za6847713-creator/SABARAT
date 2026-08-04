@@ -44,7 +44,8 @@ export default function Home() {
   const s = data.settings || {}
   const show = (key: string) => s[key] !== '0'
   const galleryItems = data.galleryItems || []
-  const pageMode = s.page_mode || 'scroll'
+  // Default: snap (short pages with transitions) - can switch to scroll (long page) from admin
+  const pageMode = s.page_mode || 'snap'
   const isSnap = pageMode === 'snap'
 
   return (

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowLeft, Sparkles } from 'lucide-react'
+import { ArrowLeft, Sparkles, Mouse } from 'lucide-react'
 
 interface Particle {
   x: number
@@ -25,6 +25,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
   const { scrollYProgress } = useScroll()
   const y = useTransform(scrollYProgress, [0, 0.3], [0, -100])
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
+  const scale = useTransform(scrollYProgress, [0, 0.3], [1, 0.9])
 
   useEffect(() => {
     const words = heroTitle.split(' ')
@@ -62,7 +63,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
 
     const colors = ['#0066ff', '#00b8ff', '#00d4ff', '#2563eb']
     const particles: Particle[] = []
-    const particleCount = 80
+    const particleCount = 100
 
     for (let i = 0; i < particleCount; i++) {
       particles.push({
@@ -125,44 +126,46 @@ export default function Hero({ settings }: { settings: Record<string, string> })
   }, [])
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient snap-start">
+    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient snap-start">
+      {/* Aurora background */}
+      <div className="absolute inset-0 aurora-bg opacity-5" />
+
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full"
         style={{ pointerEvents: 'none' }}
       />
 
+      {/* Animated gradient orbs */}
       <motion.div
-        className="absolute top-20 right-20 w-72 h-72 rounded-full blur-3xl"
+        className="absolute top-20 right-20 w-72 h-72 rounded-full blur-3xl floating"
         style={{ background: 'radial-gradient(circle, rgba(0,102,255,0.3) 0%, transparent 70%)' }}
         animate={{ x: [0, 50, 0], y: [0, 30, 0], scale: [1, 1.2, 1] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className="absolute bottom-20 left-20 w-96 h-96 rounded-full blur-3xl"
+        className="absolute bottom-20 left-20 w-96 h-96 rounded-full blur-3xl floating"
         style={{ background: 'radial-gradient(circle, rgba(0,184,255,0.3) 0%, transparent 70%)' }}
         animate={{ x: [0, -50, 0], y: [0, -30, 0], scale: [1, 1.3, 1] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       />
 
       <motion.div
-        style={{ y, opacity }}
+        style={{ y, opacity, scale }}
         className="relative z-10 text-center px-6 max-w-5xl mx-auto pt-20"
       >
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-200 mb-8"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-2026 text-blue-700 text-sm font-medium mb-8 border border-blue-200"
         >
           <Sparkles className="w-4 h-4 text-blue-600" />
-          <span className="text-sm font-medium text-blue-700">
-            {settings.hero_badge || 'وكالة سبرت للتسويق الرقمي'}
-          </span>
+          <span>{settings.hero_badge || 'وكالة سبرت للتسويق الرقمي'}</span>
         </motion.div>
 
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight">
-          <span className="gradient-text text-shadow-blue">{typedText}</span>
+          <span className="gradient-text-animated text-shadow-blue">{typedText}</span>
           <motion.span
             animate={{ opacity: [1, 0] }}
             transition={{ duration: 0.5, repeat: Infinity }}
@@ -190,7 +193,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
           >
             <a
               href="#contact"
-              className="btn-blue px-8 py-4 rounded-xl text-lg font-bold flex items-center gap-2 group"
+              className="btn-blue px-8 py-4 rounded-xl text-lg font-bold flex items-center gap-2 group glow-pulse"
             >
               <span>{settings.hero_cta_primary || 'ابدأ مشروعك معنا'}</span>
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
@@ -203,6 +206,17 @@ export default function Hero({ settings }: { settings: Record<string, string> })
             </a>
           </motion.div>
         )}
+
+        {/* Scroll indicator - modern */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          className="absolute bottom-[-80px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        >
+          <Mouse className="w-5 h-5 text-blue-400 animate-bounce" />
+          <span className="text-xs text-slate-400">مرر للأسفل</span>
+        </motion.div>
       </motion.div>
     </section>
   )

@@ -21,22 +21,23 @@ export default function Header({ settings }: HeaderProps) {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // All blue icons - using SVG paths instead of emojis for consistency
   const navLinks = [
-    { href: '#services', label: 'خدماتنا', icon: '🎯' },
-    { href: '#case-study', label: 'دراسة حالة', icon: '📊' },
-    { href: '#gallery', label: 'معرض الصور', icon: '🖼️' },
-    { href: '#videos', label: 'الفيديوهات', icon: '🎬' },
-    { href: '#testimonials', label: 'آراء العملاء', icon: '⭐' },
-    { href: '#contact', label: 'تواصل معنا', icon: '📞' },
-    { href: '#comments', label: 'التعليقات', icon: '💬' },
+    { href: '#services', label: 'خدماتنا' },
+    { href: '#case-study', label: 'دراسة حالة' },
+    { href: '#gallery', label: 'معرض الصور' },
+    { href: '#videos', label: 'الفيديوهات' },
+    { href: '#testimonials', label: 'آراء العملاء' },
+    { href: '#contact', label: 'تواصل معنا' },
+    { href: '#comments', label: 'التعليقات' },
   ]
 
   const quickNavLinks = [
-    { href: '#hero', label: 'البداية', icon: '🏠', color: 'from-blue-500 to-cyan-500' },
-    { href: '#services', label: 'الخدمات', icon: '🎯', color: 'from-purple-500 to-pink-500' },
-    { href: '#gallery', label: 'الصور', icon: '🖼️', color: 'from-orange-500 to-red-500' },
-    { href: '#videos', label: 'الفيديو', icon: '🎬', color: 'from-green-500 to-emerald-500' },
-    { href: '#contact', label: 'تواصل', icon: '📞', color: 'from-yellow-500 to-orange-500' },
+    { href: '#hero', label: 'البداية' },
+    { href: '#services', label: 'الخدمات' },
+    { href: '#gallery', label: 'الصور' },
+    { href: '#videos', label: 'الفيديو' },
+    { href: '#contact', label: 'تواصل' },
   ]
 
   return (
@@ -86,15 +87,14 @@ export default function Header({ settings }: HeaderProps) {
             <Sparkles className="w-4 h-4 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity" />
           </motion.button>
 
-          {/* Desktop Nav */}
+          {/* Desktop Nav - all blue icons */}
           <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="px-3 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-all font-medium text-sm flex items-center gap-1"
+                className="px-3 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-all font-medium text-sm animated-underline"
               >
-                <span className="text-xs">{link.icon}</span>
                 {link.label}
               </a>
             ))}
@@ -130,9 +130,8 @@ export default function Header({ settings }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                    className="block px-4 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700"
                   >
-                    <span>{link.icon}</span>
                     {link.label}
                   </a>
                 ))}
@@ -149,13 +148,13 @@ export default function Header({ settings }: HeaderProps) {
         </AnimatePresence>
       </motion.header>
 
-      {/* === Floating Quick Navigation === */}
+      {/* === Floating Quick Navigation - BLUE ICON === */}
       <motion.button
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 1 }}
         onClick={() => setQuickNavOpen(!quickNavOpen)}
-        className="fixed left-6 bottom-24 z-40 w-14 h-14 rounded-full gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 hover:scale-110 transition-transform"
+        className="fixed left-6 bottom-24 z-40 w-14 h-14 rounded-full gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 hover:scale-110 transition-transform glow-pulse"
         aria-label="التنقل السريع"
       >
         <motion.div
@@ -166,14 +165,14 @@ export default function Header({ settings }: HeaderProps) {
         </motion.div>
       </motion.button>
 
-      {/* Quick Nav Menu */}
+      {/* Quick Nav Menu - all blue icons */}
       <AnimatePresence>
         {quickNavOpen && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed left-6 bottom-44 z-40 bg-white rounded-2xl shadow-2xl border border-blue-100 p-3 w-56"
+            className="fixed left-6 bottom-44 z-40 bg-white rounded-2xl shadow-2xl border border-blue-100 p-3 w-56 glass-2026"
           >
             <p className="text-xs text-slate-500 mb-2 px-2 font-medium">التنقل السريع</p>
             <div className="space-y-1">
@@ -182,10 +181,10 @@ export default function Header({ settings }: HeaderProps) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setQuickNavOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 transition-all group"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition-all group"
                 >
-                  <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${link.color} flex items-center justify-center text-sm`}>
-                    {link.icon}
+                  <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
+                    <div className="w-2 h-2 rounded-full bg-white" />
                   </div>
                   <span className="text-sm font-medium text-slate-700 group-hover:text-blue-700">
                     {link.label}
@@ -255,7 +254,7 @@ export default function Header({ settings }: HeaderProps) {
                 {settings.hero_title || 'نصنع المحتوى الذي يصنع الفرق'}
               </motion.p>
 
-              {/* Quick links from logo modal */}
+              {/* Quick links from logo modal - all blue */}
               <motion.div
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -267,9 +266,8 @@ export default function Header({ settings }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setLogoExpanded(false)}
-                    className="px-4 py-2 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 hover:bg-white/20 transition-all text-sm flex items-center gap-1"
+                    className="px-4 py-2 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 hover:bg-white/20 transition-all text-sm"
                   >
-                    <span>{link.icon}</span>
                     {link.label}
                   </a>
                 ))}
