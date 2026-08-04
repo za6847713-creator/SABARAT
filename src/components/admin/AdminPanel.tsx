@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Lock, User, AlertCircle, Shield, Loader2, LogOut } from 'lucide-react'
+import { X, AlertCircle, Loader2, Mail, User, Lock, ArrowRight } from 'lucide-react'
 import AdminDashboard from './AdminDashboard'
 
 interface AdminPanelProps {
@@ -12,16 +12,14 @@ interface AdminPanelProps {
 
 export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
   const [authed, setAuthed] = useState(false)
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const [identifier, setIdentifier] = useState('')
+  const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [user, setUser] = useState<{ username: string; role: string } | null>(null)
 
   useEffect(() => {
-    if (isOpen) {
-      checkSession()
-    }
+    if (isOpen) checkSession()
   }, [isOpen])
 
   const checkSession = async () => {
@@ -44,19 +42,30 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: identifier, password: code }),
       })
       const data = await res.json()
+
       if (data.success) {
         setAuthed(true)
         setUser(data.user)
-        setUsername('')
-        setPassword('')
+        setIdentifier('')
+        setCode('')
       } else {
-        setError(data.error || 'بيانات الدخول غير صحيحة')
+        // Redirect to homepage on wrong credentials
+        setError('بيانات غير صحيحة')
+        setTimeout(() => {
+          onClose()
+          setIdentifier('')
+          setCode('')
+          setError('')
+        }, 1200)
       }
     } catch {
-      setError('حدث خطأ، حاول مرة أخرى')
+      setError('حدث خطأ')
+      setTimeout(() => {
+        onClose()
+      }, 1200)
     } finally {
       setLoading(false)
     }
@@ -88,12 +97,14 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
           >
             {authed && user ? (
               <>
-                {/* Top bar */}
+                {/* Top bar - only visible after auth */}
                 <div className="gradient-bg px-6 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Shield className="w-6 h-6 text-white" />
+                    <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                      <span className="text-white font-black text-xl">س</span>
+                    </div>
                     <div>
-                      <h2 className="text-white font-bold">لوحة تحكم سبرت</h2>
+                      <h2 className="text-white font-bold">لوحة التحكم</h2>
                       <div className="flex items-center gap-2 text-white/80 text-xs">
                         <span>مرحباً، {user.username}</span>
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -104,31 +115,29 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={handleLogout}
-                      className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center gap-1 transition-all"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      خروج
-                    </button>
-                    <button
-                      onClick={onClose}
-                      className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
-                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-sm flex items-center gap-1 transition-all"
+                  >
+                    خروج
+                  </button>
+                  <button
+                    onClick={onClose}
+                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
                 </div>
 
                 <AdminDashboard user={user} />
               </>
             ) : (
+              /* === DISGUISED LOGIN — يبدو كنموذج اشتراك بالنشرة البريدية === */
               <>
-                <div className="gradient-bg px-6 py-4 flex items-center justify-between">
+                <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Lock className="w-5 h-5 text-white" />
-                    <h2 className="text-white font-bold">دخول لوحة التحكم</h2>
+                    <Mail className="w-5 h-5 text-white" />
+                    <h2 className="text-white font-bold">النشرة البريدية الحصرية</h2>
                   </div>
                   <button
                     onClick={onClose}
@@ -142,21 +151,21 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                   <form onSubmit={handleLogin} className="w-full max-w-md space-y-5">
                     <div className="text-center mb-8">
                       <div className="w-20 h-20 rounded-full gradient-bg flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
-                        <Shield className="w-10 h-10 text-white" />
+                        <Mail className="w-10 h-10 text-white" />
                       </div>
-                      <h3 className="text-2xl font-bold text-slate-900">منطقة محمية</h3>
-                      <p className="text-slate-600 mt-2">هذه المنطقة مخصصة للمسؤولين فقط</p>
+                      <h3 className="text-2xl font-bold text-slate-900">اشترك في نشرتنا</h3>
+                      <p className="text-slate-600 mt-2">احصل على أحدث النصائح والعروض الحصرية</p>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">اسم المستخدم</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">البريد الإلكتروني أو الاسم</label>
                       <div className="relative">
                         <User className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                         <input
                           type="text"
-                          value={username}
-                          onChange={(e) => setUsername(e.target.value)}
-                          placeholder="اكتب اسم المستخدم"
+                          value={identifier}
+                          onChange={(e) => setIdentifier(e.target.value)}
+                          placeholder="example@email.com"
                           className="w-full pr-11 pl-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
                           required
                           autoFocus
@@ -165,13 +174,13 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">كلمة المرور</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">كود التحقق</label>
                       <div className="relative">
                         <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                         <input
                           type="password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
+                          value={code}
+                          onChange={(e) => setCode(e.target.value)}
                           placeholder="••••••••"
                           className="w-full pr-11 pl-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none"
                           required
@@ -180,10 +189,14 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                     </div>
 
                     {error && (
-                      <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200">
+                      <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="flex items-center gap-2 text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200"
+                      >
                         <AlertCircle className="w-4 h-4 flex-shrink-0" />
                         {error}
-                      </div>
+                      </motion.div>
                     )}
 
                     <button
@@ -198,14 +211,14 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                         </>
                       ) : (
                         <>
-                          <Lock className="w-5 h-5" />
-                          دخول
+                          <span>اشترك الآن</span>
+                          <ArrowRight className="w-5 h-5 rotate-180" />
                         </>
                       )}
                     </button>
 
                     <p className="text-xs text-slate-500 text-center">
-                      🔒 هذه المنطقة محمية ومشفرة. جميع المحاولات مسجلة.
+                      🔒 خصوصيتك مهمة لنا. لن نشارك بريدك مع أي طرف.
                     </p>
                   </form>
                 </div>

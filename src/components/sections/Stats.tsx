@@ -12,12 +12,11 @@ interface Stat {
   icon: string | null
 }
 
-export default function Stats({ stats }: { stats: Stat[] }) {
+export default function Stats({ stats, settings }: { stats: Stat[]; settings: Record<string, string> }) {
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
 
   return (
-    <section ref={ref} className="py-20 relative overflow-hidden bg-gradient-to-b from-white to-blue-50">
-      {/* Background decoration */}
+    <section ref={ref} className="py-20 relative overflow-hidden bg-gradient-to-b from-white to-blue-50 snap-start">
       <div className="absolute inset-0 opacity-5">
         <div className="absolute top-0 left-0 w-full h-full"
           style={{
@@ -34,10 +33,13 @@ export default function Stats({ stats }: { stats: Stat[] }) {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
+          <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
+            {settings.stats_badge || 'إنجازاتنا'}
+          </span>
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            <span className="gradient-text">أرقام تتحدث عن نجاحنا</span>
+            <span className="gradient-text">{settings.stats_title || 'أرقام تتحدث عن نجاحنا'}</span>
           </h2>
-          <p className="text-xl text-slate-600">إنجازات حقيقية بأرقام حقيقية</p>
+          <p className="text-xl text-slate-600">{settings.stats_subtitle || 'إنجازات حقيقية بأرقام حقيقية'}</p>
         </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">

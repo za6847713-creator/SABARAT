@@ -14,19 +14,18 @@ interface Particle {
   color: string
 }
 
-export default function Hero({ settings, onStartChat }: { settings: Record<string, string>; onStartChat?: () => void }) {
+export default function Hero({ settings }: { settings: Record<string, string> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [typedText, setTypedText] = useState('')
   const [showSubtitle, setShowSubtitle] = useState(false)
   const [showCta, setShowCta] = useState(false)
   const heroTitle = settings.hero_title || 'نصنع المحتوى الذي يصنع الفرق'
-  const heroSubtitle = settings.hero_subtitle || 'وكالة متخصصة في صناعة المحتوى وإدارة السوشيال ميديا والتسويق الرقمي'
+  const heroSubtitle = settings.hero_subtitle || 'وكالة متخصصة في صناعة المحتوى'
 
   const { scrollYProgress } = useScroll()
   const y = useTransform(scrollYProgress, [0, 0.3], [0, -100])
   const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
 
-  // Typing effect for hero title
   useEffect(() => {
     const words = heroTitle.split(' ')
     let wordIndex = 0
@@ -47,7 +46,6 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
     return () => clearInterval(interval)
   }, [heroTitle])
 
-  // Animated blue particles
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -82,7 +80,6 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
     const animate = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-      // Draw connections between nearby particles
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x
@@ -99,7 +96,6 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
         }
       }
 
-      // Draw and move particles
       particles.forEach((p) => {
         p.x += p.vx
         p.y += p.vy
@@ -112,18 +108,14 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
         ctx.fillStyle = p.color
         ctx.globalAlpha = p.opacity
         ctx.fill()
-
-        // Glow effect
         ctx.shadowBlur = 15
         ctx.shadowColor = p.color
       })
 
       ctx.globalAlpha = 1
       ctx.shadowBlur = 0
-
       rafId = requestAnimationFrame(animate)
     }
-
     animate()
 
     return () => {
@@ -133,14 +125,13 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
   }, [])
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden hero-gradient snap-start">
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full"
         style={{ pointerEvents: 'none' }}
       />
 
-      {/* Animated gradient orbs */}
       <motion.div
         className="absolute top-20 right-20 w-72 h-72 rounded-full blur-3xl"
         style={{ background: 'radial-gradient(circle, rgba(0,102,255,0.3) 0%, transparent 70%)' }}
@@ -156,7 +147,7 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
 
       <motion.div
         style={{ y, opacity }}
-        className="relative z-10 text-center px-6 max-w-5xl mx-auto"
+        className="relative z-10 text-center px-6 max-w-5xl mx-auto pt-20"
       >
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -165,7 +156,9 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-200 mb-8"
         >
           <Sparkles className="w-4 h-4 text-blue-600" />
-          <span className="text-sm font-medium text-blue-700">وكالة سبرت للتسويق الرقمي</span>
+          <span className="text-sm font-medium text-blue-700">
+            {settings.hero_badge || 'وكالة سبرت للتسويق الرقمي'}
+          </span>
         </motion.div>
 
         <h1 className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-tight">
@@ -199,33 +192,17 @@ export default function Hero({ settings, onStartChat }: { settings: Record<strin
               href="#contact"
               className="btn-blue px-8 py-4 rounded-xl text-lg font-bold flex items-center gap-2 group"
             >
-              <span>ابدأ مشروعك معنا</span>
+              <span>{settings.hero_cta_primary || 'ابدأ مشروعك معنا'}</span>
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
             </a>
             <a
               href="#services"
               className="px-8 py-4 rounded-xl text-lg font-bold border-2 border-blue-200 text-blue-700 hover:bg-blue-50 transition-all"
             >
-              تصفح خدماتنا
+              {settings.hero_cta_secondary || 'تصفح خدماتنا'}
             </a>
           </motion.div>
         )}
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="absolute bottom-[-80px] left-1/2 -translate-x-1/2"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-6 h-10 border-2 border-blue-300 rounded-full flex justify-center pt-2"
-          >
-            <div className="w-1 h-2 bg-blue-400 rounded-full" />
-          </motion.div>
-        </motion.div>
       </motion.div>
     </section>
   )

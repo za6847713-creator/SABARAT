@@ -12,7 +12,6 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
   const [clickCount, setClickCount] = useState(0)
   const [showHint, setShowHint] = useState(false)
 
-  // Ctrl+Shift+A shortcut to open admin
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.key === 'ش')) {
@@ -24,11 +23,11 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
     return () => window.removeEventListener('keydown', handler)
   }, [onOpenAdmin])
 
-  // Double-click hidden button
+  // 3 clicks to open admin (was 2)
   const handleSecretClick = () => {
     setClickCount((prev) => {
       const next = prev + 1
-      if (next >= 2) {
+      if (next >= 3) {
         onOpenAdmin()
         return 0
       }
@@ -48,8 +47,7 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن خدماتكم')}`
 
   return (
-    <footer className="relative bg-gradient-to-b from-slate-900 to-blue-950 text-white pt-20 pb-8 overflow-hidden">
-      {/* Background pattern */}
+    <footer className="relative bg-gradient-to-b from-slate-900 to-blue-950 text-white pt-20 pb-8 overflow-hidden snap-start">
       <div className="absolute inset-0 opacity-5">
         <div className="w-full h-full"
           style={{
@@ -59,7 +57,7 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
         />
       </div>
 
-      {/* Floating WhatsApp Button */}
+      {/* WhatsApp floating button */}
       <a
         href={whatsappLink}
         target="_blank"
@@ -72,7 +70,6 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
 
       <div className="container mx-auto px-6 relative">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
@@ -81,7 +78,7 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
               <span className="text-2xl font-black">{settings.logo_text || 'سبرت'}</span>
             </div>
             <p className="text-slate-400 leading-relaxed mb-4">
-              وكالة متخصصة في صناعة المحتوى والتسويق الرقمي، نصنع الفرق لعلامتك التجارية.
+              {settings.footer_about || 'وكالة متخصصة في صناعة المحتوى والتسويق الرقمي'}
             </p>
             <div className="flex gap-2">
               {socialLinks.map((social, i) => (
@@ -99,9 +96,8 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-bold mb-4 text-blue-300">روابط سريعة</h3>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">{settings.footer_quick_links || 'روابط سريعة'}</h3>
             <ul className="space-y-2">
               <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">خدماتنا</a></li>
               <li><a href="#case-study" className="text-slate-400 hover:text-blue-300 transition-colors">دراسة حالة</a></li>
@@ -110,9 +106,8 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
             </ul>
           </div>
 
-          {/* Services */}
           <div>
-            <h3 className="text-lg font-bold mb-4 text-blue-300">خدماتنا</h3>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">{settings.footer_services || 'خدماتنا'}</h3>
             <ul className="space-y-2">
               <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">صناعة المحتوى</a></li>
               <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">إدارة السوشيال ميديا</a></li>
@@ -121,9 +116,8 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
             </ul>
           </div>
 
-          {/* Contact Info */}
           <div>
-            <h3 className="text-lg font-bold mb-4 text-blue-300">معلومات التواصل</h3>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">{settings.footer_contact_info || 'معلومات التواصل'}</h3>
             <ul className="space-y-3">
               <li className="flex items-center gap-3 text-slate-400">
                 <Phone className="w-5 h-5 text-blue-400 flex-shrink-0" />
@@ -153,29 +147,28 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-slate-400 text-sm">
-            © {new Date().getFullYear()} {settings.logo_text || 'سبرت'}. جميع الحقوق محفوظة.
+            {settings.footer_copyright || '© 2026 سبرت. جميع الحقوق محفوظة.'}
           </p>
 
-          {/* Hidden admin button - looks like a tiny dot */}
+          {/* Hidden admin button - 3 clicks (disguised as a tiny dot) */}
           <button
             onClick={handleSecretClick}
-            className="relative opacity-30 hover:opacity-100 transition-opacity"
+            className="relative opacity-20 hover:opacity-100 transition-opacity"
             aria-label="."
             title="."
           >
             <Shield className="w-4 h-4 text-slate-600" />
             {showHint && (
               <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-slate-800 text-xs text-slate-300 whitespace-nowrap border border-slate-700">
-                اضغط مرة أخرى للدخول
+                {clickCount === 1 ? 'اضغط مرتين أخريين' : 'اضغط مرة أخرى'}
               </span>
             )}
           </button>
 
           <p className="text-slate-500 text-xs">
-            صُنع بحب في المملكة العربية السعودية 🇸🇦
+            {settings.footer_made_with || 'صُنع بحب في المملكة العربية السعودية'} 🇸🇦
           </p>
         </div>
       </div>

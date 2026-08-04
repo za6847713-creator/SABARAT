@@ -17,17 +17,26 @@ const quickQuestions = [
   'كم مدة التنفيذ؟',
 ]
 
-const welcomeMessage = `مرحباً بك في سبرت! 🌟\nأنا المساعد الذكي، جاهز لمساعدتك.\n\nاسألني عن:\n• خدماتنا وأسعارنا\n• طريقة البدء\n• مدة التنفيذ\n• أو أي استفسار آخر!\n\nكيف أقدر أساعدك اليوم؟`
+interface ChatbotProps {
+  settings?: Record<string, string>
+}
 
-export default function Chatbot() {
+export default function Chatbot({ settings = {} }: ChatbotProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: 'bot', content: welcomeMessage, timestamp: Date.now() },
+    { role: 'bot', content: 'مرحباً بك في سبرت! 🌟 كيف أقدر أساعدك؟', timestamp: Date.now() },
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [unread, setUnread] = useState(true)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // Update welcome message when settings load
+  useEffect(() => {
+    if (settings?.chatbot_welcome) {
+      setMessages([{ role: 'bot', content: settings.chatbot_welcome, timestamp: Date.now() }])
+    }
+  }, [settings?.chatbot_welcome])
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -42,11 +51,7 @@ export default function Chatbot() {
     const messageText = text || input.trim()
     if (!messageText || loading) return
 
-    const userMsg: ChatMessage = {
-      role: 'user',
-      content: messageText,
-      timestamp: Date.now(),
-    }
+    const userMsg: ChatMessage = { role: 'user', content: messageText, timestamp: Date.now() }
     setMessages((prev) => [...prev, userMsg])
     setInput('')
     setLoading(true)
@@ -59,11 +64,7 @@ export default function Chatbot() {
       })
       const data = await res.json()
       if (data.success) {
-        const botMsg: ChatMessage = {
-          role: 'bot',
-          content: data.response,
-          timestamp: Date.now(),
-        }
+        const botMsg: ChatMessage = { role: 'bot', content: data.response, timestamp: Date.now() }
         setMessages((prev) => [...prev, botMsg])
       }
     } catch {
@@ -76,9 +77,11 @@ export default function Chatbot() {
     }
   }
 
+  const title = settings?.chatbot_title || 'مساعد سبرت الذكي'
+  const status = settings?.chatbot_status || 'متصل الآن'
+
   return (
     <>
-      {/* Floating button */}
       <motion.button
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
@@ -105,7 +108,6 @@ export default function Chatbot() {
         )}
       </motion.button>
 
-      {/* Chat window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -115,22 +117,20 @@ export default function Chatbot() {
             transition={{ duration: 0.2 }}
             className="fixed bottom-24 right-6 z-50 w-[calc(100vw-3rem)] sm:w-96 h-[500px] bg-white rounded-2xl shadow-2xl border border-blue-100 flex flex-col overflow-hidden"
           >
-            {/* Header */}
             <div className="gradient-bg p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <Bot className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1">
-                <h3 className="text-white font-bold">مساعد سبرت الذكي</h3>
+                <h3 className="text-white font-bold">{title}</h3>
                 <div className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-white/80 text-xs">متصل الآن</span>
+                  <span className="text-white/80 text-xs">{status}</span>
                 </div>
               </div>
               <Sparkles className="w-5 h-5 text-white/80" />
             </div>
 
-            {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-blue-50/30">
               {messages.map((msg, i) => (
                 <motion.div
@@ -142,11 +142,7 @@ export default function Chatbot() {
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                     msg.role === 'user' ? 'bg-slate-200' : 'gradient-bg'
                   }`}>
-                    {msg.role === 'user' ? (
-                      <UserIcon className="w-4 h-4 text-slate-600" />
-                    ) : (
-                      <Bot className="w-4 h-4 text-white" />
-                    )}
+                    {msg.role === 'user' ? <UserIcon className="w-4 h-4 text-slate-600" /> : <Bot className="w-4 h-4 text-white" />}
                   </div>
                   <div className={`max-w-[75%] rounded-2xl p-3 ${
                     msg.role === 'user'
@@ -172,11 +168,9 @@ export default function Chatbot() {
                   </div>
                 </div>
               )}
-
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick questions */}
             {messages.length === 1 && (
               <div className="px-4 py-2 border-t border-blue-100 bg-white">
                 <div className="flex flex-wrap gap-2">
@@ -193,12 +187,8 @@ export default function Chatbot() {
               </div>
             )}
 
-            {/* Input */}
             <div className="p-3 border-t border-blue-100 bg-white">
-              <form
-                onSubmit={(e) => { e.preventDefault(); sendMessage() }}
-                className="flex gap-2"
-              >
+              <form onSubmit={(e) => { e.preventDefault(); sendMessage() }} className="flex gap-2">
                 <input
                   type="text"
                   value={input}

@@ -12,12 +12,11 @@ interface Service {
   icon: string
 }
 
-export default function Services({ services }: { services: Service[] }) {
+export default function Services({ services, settings }: { services: Service[]; settings: Record<string, string> }) {
   const { ref, inView } = useInView<HTMLDivElement>(0.1)
 
   return (
-    <section id="services" ref={ref} className="py-24 bg-white relative overflow-hidden">
-      {/* Background pattern */}
+    <section id="services" ref={ref} className="py-24 bg-white relative overflow-hidden snap-start">
       <div className="absolute top-0 right-0 w-1/2 h-full opacity-5">
         <div className="w-full h-full"
           style={{
@@ -35,19 +34,19 @@ export default function Services({ services }: { services: Service[] }) {
           className="text-center mb-16"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
-            خدماتنا
+            {settings.services_badge || 'خدماتنا'}
           </span>
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            <span className="gradient-text">حلول متكاملة لنمو علامتك</span>
+            <span className="gradient-text">{settings.services_title || 'حلول متكاملة لنمو علامتك'}</span>
           </h2>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            نقدم 5 خدمات احترافية مصممة خصيصاً لتحقيق أهدافك التسويقية
+            {settings.services_subtitle || 'نقدم 5 خدمات احترافية مصممة خصيصاً لتحقيق أهدافك التسويقية'}
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
           {services.map((service, index) => (
-            <ServiceCard key={service.id} service={service} index={index} inView={inView} />
+            <ServiceCard key={service.id} service={service} index={index} inView={inView} ctaText={settings.services_cta || 'احصل على عرض سعر'} />
           ))}
         </div>
       </div>
@@ -55,7 +54,7 @@ export default function Services({ services }: { services: Service[] }) {
   )
 }
 
-function ServiceCard({ service, index, inView }: { service: Service; index: number; inView: boolean }) {
+function ServiceCard({ service, index, inView, ctaText }: { service: Service; index: number; inView: boolean; ctaText: string }) {
   const IconComponent = (LucideIcons as any)[service.icon] || LucideIcons.Sparkles
 
   return (
@@ -66,7 +65,6 @@ function ServiceCard({ service, index, inView }: { service: Service; index: numb
       whileHover={{ y: -10, scale: 1.02 }}
       className="group relative bg-white rounded-2xl p-8 border-2 border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 hover:border-blue-400"
     >
-      {/* Glow effect on hover */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-400/0 group-hover:from-blue-500/5 group-hover:to-cyan-400/5 rounded-2xl transition-all duration-500" />
 
       <div className="relative">
@@ -78,15 +76,13 @@ function ServiceCard({ service, index, inView }: { service: Service; index: numb
           {service.title}
         </h3>
 
-        <p className="text-slate-600 mb-6 leading-relaxed">
-          {service.description}
-        </p>
+        <p className="text-slate-600 mb-6 leading-relaxed">{service.description}</p>
 
         <a
           href="#contact"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium hover:bg-blue-100 transition-all group-hover:gap-3"
         >
-          <span>احصل على عرض سعر</span>
+          <span>{ctaText}</span>
           <ArrowLeft className="w-4 h-4" />
         </a>
       </div>

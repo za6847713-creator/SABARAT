@@ -13,7 +13,7 @@ interface Testimonial {
   rating: number
 }
 
-export default function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
+export default function Testimonials({ testimonials, settings }: { testimonials: Testimonial[]; settings: Record<string, string> }) {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(0)
 
@@ -39,8 +39,7 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
   const goPrev = () => goTo((index - 1 + testimonials.length) % testimonials.length, -1)
 
   return (
-    <section id="testimonials" className="py-24 bg-white relative overflow-hidden">
-      {/* Background decoration */}
+    <section id="testimonials" className="py-24 bg-white relative overflow-hidden snap-start">
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-72 h-72 rounded-full bg-blue-100/50 blur-3xl" />
       <div className="absolute top-1/2 right-0 -translate-y-1/2 w-72 h-72 rounded-full bg-cyan-100/50 blur-3xl" />
 
@@ -52,13 +51,13 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
           className="text-center mb-16"
         >
           <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
-            آراء عملائنا
+            {settings.testimonials_badge || 'آراء عملائنا'}
           </span>
           <h2 className="text-4xl md:text-5xl font-black mb-4">
-            <span className="gradient-text">ماذا يقول عملاؤنا عنا</span>
+            <span className="gradient-text">{settings.testimonials_title || 'ماذا يقول عملاؤنا عنا'}</span>
           </h2>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            ثقة عملائنا هي أكبر إنجازاتنا
+            {settings.testimonials_subtitle || 'ثقة عملائنا هي أكبر إنجازاتنا'}
           </p>
         </motion.div>
 
@@ -77,7 +76,6 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
                 <Quote className="absolute top-6 right-6 w-16 h-16 text-blue-200" />
 
                 <div className="flex flex-col md:flex-row gap-6 items-center">
-                  {/* Avatar */}
                   <div className="flex-shrink-0">
                     {current.image ? (
                       <img src={current.image} alt={current.name} className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg" />
@@ -88,7 +86,6 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
                     )}
                   </div>
 
-                  {/* Content */}
                   <div className="flex-1 text-center md:text-right">
                     <div className="flex gap-1 justify-center md:justify-start mb-3">
                       {Array.from({ length: current.rating }).map((_, i) => (
@@ -108,7 +105,6 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
             </AnimatePresence>
           </div>
 
-          {/* Navigation */}
           <div className="flex items-center justify-center gap-4 mt-8">
             <button
               onClick={goPrev}
@@ -118,7 +114,6 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
               <ChevronRight className="w-6 h-6 text-blue-600" />
             </button>
 
-            {/* Dots */}
             <div className="flex gap-2">
               {testimonials.map((_, i) => (
                 <button

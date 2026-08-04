@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Header from '@/components/sections/Header'
 import Hero from '@/components/sections/Hero'
 import Stats from '@/components/sections/Stats'
 import Services from '@/components/sections/Services'
@@ -65,16 +66,23 @@ export default function Home() {
     )
   }
 
+  const s = data.settings
+  const show = (key: string) => s[key] !== '0'
+
   return (
-    <main className="min-h-screen flex flex-col bg-white">
-      <Hero settings={data.settings} />
-      <Stats stats={data.stats} />
-      <Services services={data.services} />
-      <CaseStudy />
-      <Testimonials testimonials={data.testimonials} />
-      <Contact services={data.services} />
-      <Footer settings={data.settings} onOpenAdmin={() => setAdminOpen(true)} />
-      <Chatbot />
+    <main className="snap-y snap-mandatory h-screen overflow-y-scroll bg-white">
+      <Header settings={s} />
+
+      {show('show_hero') && <Hero settings={s} />}
+      {show('show_stats') && <Stats stats={data.stats} settings={s} />}
+      {show('show_services') && <Services services={data.services} settings={s} />}
+      {show('show_case_study') && <CaseStudy settings={s} />}
+      {show('show_testimonials') && <Testimonials testimonials={data.testimonials} settings={s} />}
+      {show('show_contact') && <Contact services={data.services} settings={s} />}
+
+      <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
+
+      {show('show_chatbot') && <Chatbot />}
       <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
     </main>
   )
