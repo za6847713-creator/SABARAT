@@ -107,20 +107,20 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
           <div>
             <h3 className="text-lg font-bold mb-4 text-blue-300">{settings.footer_quick_links || 'روابط سريعة'}</h3>
             <ul className="space-y-2">
-              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">خدماتنا</a></li>
-              <li><a href="#case-study" className="text-slate-400 hover:text-blue-300 transition-colors">دراسة حالة</a></li>
-              <li><a href="#testimonials" className="text-slate-400 hover:text-blue-300 transition-colors">آراء العملاء</a></li>
-              <li><a href="#contact" className="text-slate-400 hover:text-blue-300 transition-colors">تواصل معنا</a></li>
+              <li><a href="/services" className="text-slate-400 hover:text-blue-300 transition-colors">خدماتنا</a></li>
+              <li><a href="/case-study" className="text-slate-400 hover:text-blue-300 transition-colors">دراسة حالة</a></li>
+              <li><a href="/testimonials" className="text-slate-400 hover:text-blue-300 transition-colors">آراء العملاء</a></li>
+              <li><a href="/contact" className="text-slate-400 hover:text-blue-300 transition-colors">تواصل معنا</a></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-lg font-bold mb-4 text-blue-300">{settings.footer_services || 'خدماتنا'}</h3>
             <ul className="space-y-2">
-              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">صناعة المحتوى</a></li>
-              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">إدارة السوشيال ميديا</a></li>
-              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">تسويق المؤثرين</a></li>
-              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">الإعلانات الممولة</a></li>
+              <li><a href="/services" className="text-slate-400 hover:text-blue-300 transition-colors">صناعة المحتوى</a></li>
+              <li><a href="/services" className="text-slate-400 hover:text-blue-300 transition-colors">إدارة السوشيال ميديا</a></li>
+              <li><a href="/services" className="text-slate-400 hover:text-blue-300 transition-colors">تسويق المؤثرين</a></li>
+              <li><a href="/services" className="text-slate-400 hover:text-blue-300 transition-colors">الإعلانات الممولة</a></li>
             </ul>
           </div>
 

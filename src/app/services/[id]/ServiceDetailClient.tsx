@@ -56,12 +56,12 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
   const ctaText = detail?.ctaText || `ابدأ مشروع ${service.title} معنا`
 
   const navLinks = [
-    { href: '/#services', label: 'خدماتنا' },
-    { href: '/#case-study', label: 'دراسة حالة' },
-    { href: '/#gallery', label: 'معرض الصور' },
-    { href: '/#videos', label: 'الفيديوهات' },
-    { href: '/#testimonials', label: 'آراء العملاء' },
-    { href: '/#contact', label: 'تواصل معنا' },
+    { href: '/services', label: 'خدماتنا' },
+    { href: '/case-study', label: 'دراسة حالة' },
+    { href: '/gallery', label: 'معرض الصور' },
+    { href: '/videos', label: 'الفيديوهات' },
+    { href: '/testimonials', label: 'آراء العملاء' },
+    { href: '/contact', label: 'تواصل معنا' },
   ]
 
   return (
@@ -139,17 +139,17 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
             <Link
-              href="/#contact"
+              href="/contact"
               className="btn-blue px-8 py-4 rounded-xl text-lg font-bold flex items-center gap-2 group"
             >
               <span>{ctaText}</span>
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
             </Link>
             <Link
-              href="#overview"
+              href="/services"
               className="px-8 py-4 rounded-xl text-lg font-bold border-2 border-blue-200 text-blue-700 hover:bg-blue-50 transition-all"
             >
-              تعرف على التفاصيل
+              تصفح خدمات أخرى
             </Link>
           </motion.div>
         </div>
@@ -393,14 +393,14 @@ export default function ServiceDetailClient({ data }: { data: ServiceDetailData 
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link
-                href="/#contact"
+                href="/contact"
                 className="bg-white text-blue-600 px-8 py-4 rounded-xl text-lg font-bold hover:bg-blue-50 transition-all flex items-center gap-2 group"
               >
                 <MessageCircle className="w-5 h-5" />
                 <span>تواصل معنا الآن</span>
               </Link>
               <Link
-                href="/#services"
+                href="/services"
                 className="bg-white/20 backdrop-blur-sm text-white border border-white/30 px-8 py-4 rounded-xl text-lg font-bold hover:bg-white/30 transition-all"
               >
                 تصفح خدمات أخرى

@@ -192,14 +192,14 @@ export default function Hero({ settings }: { settings: Record<string, string> })
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
             <a
-              href="#contact"
+              href="/contact"
               className="btn-blue px-8 py-4 rounded-xl text-lg font-bold flex items-center gap-2 group glow-pulse"
             >
               <span>{settings.hero_cta_primary || 'ابدأ مشروعك معنا'}</span>
               <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
             </a>
             <a
-              href="#services"
+              href="/services"
               className="px-8 py-4 rounded-xl text-lg font-bold border-2 border-blue-200 text-blue-700 hover:bg-blue-50 transition-all"
             >
               {settings.hero_cta_secondary || 'تصفح خدماتنا'}
