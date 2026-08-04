@@ -49,6 +49,7 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
   const sections = [
     { id: 'sections', label: 'إظهار/إخفاء' },
     { id: 'page', label: 'وضع الصفحة' },
+    { id: 'gallery', label: 'المعارض' },
     { id: 'comments', label: 'التعليقات' },
     { id: 'codes', label: 'رموز الدخول', superOnly: true },
     { id: 'brand', label: 'الشعار' },
@@ -69,6 +70,8 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
     { key: 'show_stats', label: 'الإحصائيات' },
     { key: 'show_services', label: 'الخدمات' },
     { key: 'show_case_study', label: 'دراسة الحالة' },
+    { key: 'show_gallery', label: 'معرض الصور' },
+    { key: 'show_videos', label: 'معرض الفيديوهات' },
     { key: 'show_testimonials', label: 'الشهادات' },
     { key: 'show_contact', label: 'التواصل' },
     { key: 'show_comments', label: 'التعليقات' },
@@ -157,6 +160,30 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
             <Field label="الشارة" value={settings.comments_badge || ''} onChange={(v) => update('comments_badge', v)} />
             <Field label="العنوان" value={settings.comments_title || ''} onChange={(v) => update('comments_title', v)} />
             <Field label="الوصف" value={settings.comments_subtitle || ''} onChange={(v) => update('comments_subtitle', v)} />
+          </div>
+        )}
+
+        {section === 'gallery' && (
+          <div className="space-y-4">
+            <h3 className="font-bold mb-3">المعارض</h3>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+              <h4 className="font-medium text-blue-900 mb-3">📸 معرض الصور</h4>
+              <div className="space-y-2">
+                <Field label="الشارة" value={settings.gallery_badge || ''} onChange={(v) => update('gallery_badge', v)} />
+                <Field label="العنوان" value={settings.gallery_title || ''} onChange={(v) => update('gallery_title', v)} />
+                <Field label="الوصف" value={settings.gallery_subtitle || ''} onChange={(v) => update('gallery_subtitle', v)} />
+              </div>
+            </div>
+
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+              <h4 className="font-medium text-purple-900 mb-3">🎬 معرض الفيديوهات</h4>
+              <div className="space-y-2">
+                <Field label="الشارة" value={settings.videos_badge || ''} onChange={(v) => update('videos_badge', v)} />
+                <Field label="العنوان" value={settings.videos_title || ''} onChange={(v) => update('videos_title', v)} />
+                <Field label="الوصف" value={settings.videos_subtitle || ''} onChange={(v) => update('videos_subtitle', v)} />
+              </div>
+            </div>
           </div>
         )}
 

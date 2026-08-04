@@ -3,7 +3,6 @@ import { db } from '@/lib/db'
 
 export async function GET() {
   try {
-    // Use individual try/catch for new models that might not exist in cached Prisma client
     const [services, testimonials, stats, settings, posts, comments, customSections, backgrounds] = await Promise.all([
       db.service.findMany({ where: { active: true }, orderBy: { order: 'asc' } }),
       db.testimonial.findMany({ where: { active: true }, orderBy: { createdAt: 'desc' } }),
@@ -15,17 +14,17 @@ export async function GET() {
       db.sectionBackground.findMany(),
     ])
 
-    // mediaBlocks may fail if Prisma client wasn't regenerated - wrap in try/catch
-    let mediaBlocks: any[] = []
+    // galleryItems may fail if Prisma client wasn't regenerated - wrap in try/catch
+    let galleryItems: any[] = []
     try {
-      if ((db as any).mediaBlock) {
-        mediaBlocks = await (db as any).mediaBlock.findMany({
+      if ((db as any).galleryItem) {
+        galleryItems = await (db as any).galleryItem.findMany({
           where: { active: true },
-          orderBy: [{ position: 'asc' }, { order: 'asc' }],
+          orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
         })
       }
     } catch (e) {
-      console.log('mediaBlock not available yet, using empty array')
+      console.log('galleryItem not available yet, using empty array')
     }
 
     const settingsObj = settings.reduce((acc, s) => {
@@ -52,7 +51,7 @@ export async function GET() {
       comments,
       customSections,
       backgrounds: bgObj,
-      mediaBlocks,
+      galleryItems,
     })
   } catch (e) {
     console.error('Public API error:', e)

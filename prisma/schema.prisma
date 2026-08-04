@@ -137,15 +137,29 @@ model MediaBlock {
   type        String   // "image" | "video"
   url         String
   caption     String?
-  // Position on the page: after_hero, after_stats, after_services, after_case_study,
-  // after_testimonials, before_contact, after_contact, before_comments, after_comments, before_footer
   position    String   @default("after_hero")
-  // Size: small | medium | large | full
   size        String   @default("large")
-  // Alignment: left | center | right
   alignment   String   @default("center")
   order       Int      @default(0)
   active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// === NEW: Gallery Items - dedicated image & video galleries ===
+model GalleryItem {
+  id          String   @id @default(cuid())
+  type        String   // "image" | "video"
+  url         String
+  thumbnail   String?  // for videos (preview image)
+  title       String?
+  description String?
+  category    String   @default("general") // for grouping
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  fileSize    Int?     // in bytes
+  width       Int?
+  height      Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -154,7 +168,7 @@ model MediaBlock {
 model LoginAttempt {
   id        String   @id @default(cuid())
   ip        String
-  code      String?  // hashed attempt code (first 4 chars only)
+  code      String?
   success   Boolean
   timestamp DateTime @default(now())
 }

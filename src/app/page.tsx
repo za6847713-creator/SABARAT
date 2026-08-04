@@ -7,10 +7,11 @@ import Stats from '@/components/sections/Stats'
 import Services from '@/components/sections/Services'
 import CaseStudy from '@/components/sections/CaseStudy'
 import Testimonials from '@/components/sections/Testimonials'
+import ImageGallery from '@/components/sections/ImageGallery'
+import VideoGallery from '@/components/sections/VideoGallery'
 import Contact from '@/components/sections/Contact'
 import Comments from '@/components/sections/Comments'
 import CustomSectionRenderer from '@/components/sections/CustomSectionRenderer'
-import MediaBlockRenderer from '@/components/sections/MediaBlockRenderer'
 import Footer from '@/components/sections/Footer'
 import Chatbot from '@/components/chatbot/Chatbot'
 import AdminPanel from '@/components/admin/AdminPanel'
@@ -42,7 +43,7 @@ export default function Home() {
 
   const s = data.settings || {}
   const show = (key: string) => s[key] !== '0'
-  const mediaBlocks = data.mediaBlocks || []
+  const galleryItems = data.galleryItems || []
   const pageMode = s.page_mode || 'scroll'
   const isSnap = pageMode === 'snap'
 
@@ -51,34 +52,30 @@ export default function Home() {
       <Header settings={s} />
 
       {show('show_hero') && <Hero settings={s} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_hero" />
 
       {show('show_stats') && <Stats stats={data.stats || []} settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_stats" />
 
       {show('show_services') && <Services services={data.services || []} settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_services" />
 
       {show('show_case_study') && <CaseStudy settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_case_study" />
 
       {/* Render custom sections in their defined order */}
       {data.customSections?.map((cs: any) => (
         <CustomSectionRenderer key={cs.id} section={cs} />
       ))}
 
+      {/* === Image Gallery === */}
+      {show('show_gallery') && <ImageGallery items={galleryItems} settings={s} />}
+
+      {/* === Video Gallery === */}
+      {show('show_videos') && <VideoGallery items={galleryItems} settings={s} />}
+
       {show('show_testimonials') && <Testimonials testimonials={data.testimonials || []} settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_testimonials" />
 
-      <MediaBlockRenderer blocks={mediaBlocks} position="before_contact" />
       {show('show_contact') && <Contact services={data.services || []} settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_contact" />
 
-      <MediaBlockRenderer blocks={mediaBlocks} position="before_comments" />
       {show('show_comments') && <Comments comments={data.comments || []} settings={s} backgrounds={data.backgrounds || {}} />}
-      <MediaBlockRenderer blocks={mediaBlocks} position="after_comments" />
 
-      <MediaBlockRenderer blocks={mediaBlocks} position="before_footer" />
       <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
 
       {show('show_chatbot') && <Chatbot settings={s} />}
