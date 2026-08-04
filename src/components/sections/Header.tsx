@@ -45,13 +45,26 @@ export default function Header({ settings }: HeaderProps) {
             whileTap={{ scale: 0.95 }}
             className="flex items-center gap-2 group"
           >
-            <motion.div
-              className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center shadow-lg shadow-blue-500/30"
-              whileHover={{ rotate: 360 }}
-              transition={{ duration: 0.5 }}
-            >
-              <span className="text-white font-black text-xl">س</span>
-            </motion.div>
+            {settings.logo_image ? (
+              <motion.img
+                src={settings.logo_image}
+                alt={settings.logo_text || 'Logo'}
+                className="w-10 h-10 object-contain rounded-lg"
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.5 }}
+              />
+            ) : (
+              <motion.div
+                className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/30"
+                style={{ background: `linear-gradient(135deg, ${settings.logo_bg_color || '#0066ff'}, ${settings.logo_bg_color ? settings.logo_bg_color + 'cc' : '#00b8ff'})` }}
+                whileHover={{ rotate: 360 }}
+                transition={{ duration: 0.5 }}
+              >
+                <span className="text-white font-black text-xl">
+                  {(settings.logo_text || 'س').charAt(0)}
+                </span>
+              </motion.div>
+            )}
             <span className={`font-black text-xl transition-colors ${
               scrolled ? 'text-slate-900' : 'text-slate-900'
             }`}>

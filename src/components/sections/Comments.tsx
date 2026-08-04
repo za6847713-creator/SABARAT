@@ -26,21 +26,30 @@ export default function Comments({ comments: serverComments, settings, backgroun
   const [errorMsg, setErrorMsg] = useState('')
   const [myComments, setMyComments] = useState<Comment[]>([])
 
-  // Load user's own comments from localStorage on mount
+  // Load user's own comments from localStorage on mount (using lazy initializer pattern)
+  const [hasLoaded, setHasLoaded] = useState(false)
+
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY)
-      if (stored) {
-        const parsed = JSON.parse(stored)
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Use queueMicrotask to avoid setState during effect warning
-          queueMicrotask(() => setMyComments(parsed))
+    if (hasLoaded) return
+    const loadComments = async () => {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY)
+        if (stored) {
+          const parsed = JSON.parse(stored)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setMyComments(parsed)
+          }
         }
+      } catch (e) {
+        console.error('Failed to load comments:', e)
+      } finally {
+        setHasLoaded(true)
       }
-    } catch (e) {
-      console.error('Failed to load comments from localStorage:', e)
     }
-  }, [])
+    // Defer to next tick to avoid setState during effect
+    const id = setTimeout(loadComments, 0)
+    return () => clearTimeout(id)
+  }, [hasLoaded])
 
   // Save comments to localStorage
   const saveToLocalStorage = (comments: Comment[]) => {
@@ -50,6 +59,39 @@ export default function Comments({ comments: serverComments, settings, backgroun
       console.error('Failed to save comments:', e)
     }
   }
+
+  // Check for status updates from server (every 30s)
+  useEffect(() => {
+    const checkStatus = async () => {
+      if (myComments.length === 0) return
+      try {
+        // Get my comment IDs
+        const ids = myComments.map(c => c.id).join(',')
+        const res = await fetch(`/api/comments/check?ids=${ids}`)
+        if (res.ok) {
+          const data = await res.json()
+          if (data.statuses && Array.isArray(data.statuses)) {
+            // Update statuses
+            const updated = myComments.map(c => {
+              const found = data.statuses.find((s: any) => s.id === c.id)
+              return found ? { ...c, status: found.status } : c
+            })
+            // Only update if changed
+            const changed = JSON.stringify(updated) !== JSON.stringify(myComments)
+            if (changed) {
+              setMyComments(updated)
+              saveToLocalStorage(updated)
+            }
+          }
+        }
+      } catch (e) {
+        // Silent fail
+      }
+    }
+
+    const interval = setInterval(checkStatus, 30000)
+    return () => clearInterval(interval)
+  }, [myComments])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -67,7 +109,7 @@ export default function Comments({ comments: serverComments, settings, backgroun
       const data = await res.json()
 
       if (data.success && data.comment) {
-        // Add the new comment to user's local list
+        // Add the new comment to the BEGINNING of the list
         const newComment = data.comment as Comment
         const updated = [newComment, ...myComments]
         setMyComments(updated)
@@ -75,14 +117,17 @@ export default function Comments({ comments: serverComments, settings, backgroun
 
         setStatus('success')
         setForm({ name: '', message: '' })
-        setTimeout(() => setStatus('idle'), 4000)
+        // Clear success message after 5s
+        setTimeout(() => setStatus('idle'), 5000)
       } else {
         setStatus('error')
         setErrorMsg(data.error || 'حدث خطأ')
+        setTimeout(() => setStatus('idle'), 5000)
       }
     } catch {
       setStatus('error')
       setErrorMsg('خطأ في الاتصال')
+      setTimeout(() => setStatus('idle'), 5000)
     }
   }
 
@@ -176,20 +221,28 @@ export default function Comments({ comments: serverComments, settings, backgroun
                 {status === 'loading' ? (
                   <><Loader2 className="w-5 h-5 animate-spin" /> جاري الإرسال...</>
                 ) : status === 'success' ? (
-                  <><CheckCircle className="w-5 h-5" /> تم الإرسال!</>
+                  <><CheckCircle className="w-5 h-5" /> تم الإرسال بنجاح!</>
                 ) : (
                   <><Send className="w-5 h-5" /> إرسال التعليق</>
                 )}
               </button>
               {status === 'success' && (
-                <p className="text-green-600 text-center text-sm bg-green-50 p-3 rounded-lg">
-                  تم استلام تعليقك! يظهر أدناه. الإدارة ستراجعه قريباً. 🌟
-                </p>
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-green-600 text-center text-sm bg-green-50 p-3 rounded-lg border border-green-200"
+                >
+                  ✅ تم استلام تعليقك! يظهر في القائمة بجانبك. الإدارة ستراجعه قريباً.
+                </motion.div>
               )}
               {status === 'error' && (
-                <p className="text-red-600 text-center text-sm bg-red-50 p-3 rounded-lg">
-                  {errorMsg || 'حدث خطأ، حاول مرة أخرى'}
-                </p>
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-red-600 text-center text-sm bg-red-50 p-3 rounded-lg border border-red-200"
+                >
+                  ❌ {errorMsg || 'حدث خطأ، حاول مرة أخرى'}
+                </motion.div>
               )}
             </form>
           </motion.div>
@@ -214,7 +267,12 @@ export default function Comments({ comments: serverComments, settings, backgroun
             ) : (
               <div className="space-y-3">
                 {myComments.map((c) => (
-                  <div key={c.id} className="p-4 rounded-xl bg-blue-50/50 border border-blue-100">
+                  <motion.div
+                    key={c.id}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="p-4 rounded-xl bg-blue-50/50 border border-blue-100"
+                  >
                     <div className="flex items-center gap-2 mb-2">
                       <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center flex-shrink-0">
                         <User className="w-4 h-4 text-white" />
@@ -237,7 +295,7 @@ export default function Comments({ comments: serverComments, settings, backgroun
                       </span>
                     </div>
                     <p className="text-sm text-slate-700 leading-relaxed">{c.message}</p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             )}

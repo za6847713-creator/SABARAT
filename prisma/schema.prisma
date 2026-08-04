@@ -39,6 +39,25 @@ model Service {
   updatedAt   DateTime @updatedAt
 }
 
+// === NEW: Service detail pages (for /services/[id]) ===
+model ServiceDetail {
+  id              String   @id @default(cuid())
+  serviceId       String   @unique // links to Service.id
+  shortIntro      String?  // short text shown on services grid card
+  heroTitle       String?  // big title on detail page
+  heroSubtitle    String?  // subtitle on detail page
+  overview        String?  // long description
+  features        String?  // JSON array of features
+  process         String?  // JSON array of process steps
+  portfolio       String?  // JSON array of portfolio items (image/video URLs)
+  faqs            String?  // JSON array of FAQs
+  ctaText         String?  // call to action text
+  bgColor         String?
+  textColor       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
 model BlogPost {
   id        String   @id @default(cuid())
   title     String
