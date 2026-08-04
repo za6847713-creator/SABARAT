@@ -22,7 +22,7 @@ export default function VideoGallery({ items, settings }: { items: GalleryItem[]
   if (videos.length === 0) return null
 
   return (
-    <section id="videos" className="py-14 bg-white relative overflow-hidden">
+    <section id="videos" className="py-14 bg-white relative overflow-hidden snap-start">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

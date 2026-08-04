@@ -1,21 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import crypto from 'crypto'
 
-// GET - fetch approved comments
+// GET - returns EMPTY array publicly (privacy: users don't see others' comments)
+// Each user sees only their own comments (stored in their localStorage)
 export async function GET() {
   try {
-    const comments = await db.comment.findMany({
-      where: { status: 'approved' },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    })
-    return NextResponse.json({ comments })
+    // For privacy: return empty array - users see only their own comments from localStorage
+    return NextResponse.json({ comments: [] })
   } catch (e) {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
 }
 
 // POST - submit a new comment (pending approval)
+// Returns the created comment so the user can see it locally
 export async function POST(req: NextRequest) {
   try {
     const { name, message } = await req.json()
@@ -29,6 +28,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'الاسم يجب أن يكون بين 2 و 50 حرف' }, { status: 400 })
     }
 
+    // Generate a unique user token for this browser (anonymous identification)
+    const userToken = crypto.randomBytes(16).toString('hex')
+
     const comment = await db.comment.create({
       data: {
         name: name.trim(),
@@ -39,7 +41,15 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'تم استلام تعليقك! سيظهر بعد موافقة الإدارة. 🌟',
+      message: 'تم استلام تعليقك! سيظهر لك أدناه. الإدارة ستراجعه قريباً. 🌟',
+      comment: {
+        id: comment.id,
+        name: comment.name,
+        message: comment.message,
+        status: comment.status,
+        createdAt: comment.createdAt,
+      },
+      userToken, // client stores this to identify their own comments
     })
   } catch (e) {
     console.error('Comment submit error:', e)

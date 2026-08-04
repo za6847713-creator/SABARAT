@@ -32,7 +32,7 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
   }
 
   return (
-    <section id="gallery" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden">
+    <section id="gallery" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

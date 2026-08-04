@@ -157,6 +157,12 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
         {section === 'comments' && (
           <div className="space-y-3">
             <h3 className="font-bold mb-3">قسم التعليقات</h3>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
+              <p className="text-blue-800 text-xs">
+                🔒 <strong>ميزة الخصوصية:</strong> كل زائر يرى تعليقاته فقط. لا يرى تعليقات الآخرين.
+                أنت (الإدارة) ترى كل التعليقات في تبويب "التعليقات" وتوافق عليها.
+              </p>
+            </div>
             <Field label="الشارة" value={settings.comments_badge || ''} onChange={(v) => update('comments_badge', v)} />
             <Field label="العنوان" value={settings.comments_title || ''} onChange={(v) => update('comments_title', v)} />
             <Field label="الوصف" value={settings.comments_subtitle || ''} onChange={(v) => update('comments_subtitle', v)} />
