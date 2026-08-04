@@ -1,0 +1,184 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Instagram, Twitter, Youtube, MessageCircle, Mail, Phone, MapPin, Shield, ExternalLink } from 'lucide-react'
+
+interface FooterProps {
+  settings: Record<string, string>
+  onOpenAdmin: () => void
+}
+
+export default function Footer({ settings, onOpenAdmin }: FooterProps) {
+  const [clickCount, setClickCount] = useState(0)
+  const [showHint, setShowHint] = useState(false)
+
+  // Ctrl+Shift+A shortcut to open admin
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a' || e.key === 'ش')) {
+        e.preventDefault()
+        onOpenAdmin()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onOpenAdmin])
+
+  // Double-click hidden button
+  const handleSecretClick = () => {
+    setClickCount((prev) => {
+      const next = prev + 1
+      if (next >= 2) {
+        onOpenAdmin()
+        return 0
+      }
+      setShowHint(true)
+      setTimeout(() => setShowHint(false), 2000)
+      return next
+    })
+  }
+
+  const socialLinks = [
+    { icon: Instagram, url: settings.instagram || '#', label: 'إنستغرام', color: 'hover:bg-pink-500' },
+    { icon: Twitter, url: settings.twitter || '#', label: 'تويتر', color: 'hover:bg-blue-400' },
+    { icon: Youtube, url: settings.youtube || '#', label: 'يوتيوب', color: 'hover:bg-red-500' },
+  ]
+
+  const whatsappNumber = settings.whatsapp || '966500000000'
+  const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن خدماتكم')}`
+
+  return (
+    <footer className="relative bg-gradient-to-b from-slate-900 to-blue-950 text-white pt-20 pb-8 overflow-hidden">
+      {/* Background pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="w-full h-full"
+          style={{
+            backgroundImage: 'radial-gradient(circle, #00b8ff 1px, transparent 1px)',
+            backgroundSize: '30px 30px',
+          }}
+        />
+      </div>
+
+      {/* Floating WhatsApp Button */}
+      <a
+        href={whatsappLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full bg-green-500 hover:bg-green-600 flex items-center justify-center shadow-lg shadow-green-500/40 transition-all hover:scale-110 animate-glow"
+        aria-label="تواصل عبر واتساب"
+      >
+        <MessageCircle className="w-7 h-7 text-white" />
+      </a>
+
+      <div className="container mx-auto px-6 relative">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+          {/* Brand */}
+          <div className="md:col-span-1">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
+                <span className="text-white font-black text-xl">س</span>
+              </div>
+              <span className="text-2xl font-black">{settings.logo_text || 'سبرت'}</span>
+            </div>
+            <p className="text-slate-400 leading-relaxed mb-4">
+              وكالة متخصصة في صناعة المحتوى والتسويق الرقمي، نصنع الفرق لعلامتك التجارية.
+            </p>
+            <div className="flex gap-2">
+              {socialLinks.map((social, i) => (
+                <a
+                  key={i}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`w-10 h-10 rounded-lg bg-white/10 hover:text-white flex items-center justify-center transition-all ${social.color}`}
+                  aria-label={social.label}
+                >
+                  <social.icon className="w-5 h-5" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">روابط سريعة</h3>
+            <ul className="space-y-2">
+              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">خدماتنا</a></li>
+              <li><a href="#case-study" className="text-slate-400 hover:text-blue-300 transition-colors">دراسة حالة</a></li>
+              <li><a href="#testimonials" className="text-slate-400 hover:text-blue-300 transition-colors">آراء العملاء</a></li>
+              <li><a href="#contact" className="text-slate-400 hover:text-blue-300 transition-colors">تواصل معنا</a></li>
+            </ul>
+          </div>
+
+          {/* Services */}
+          <div>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">خدماتنا</h3>
+            <ul className="space-y-2">
+              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">صناعة المحتوى</a></li>
+              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">إدارة السوشيال ميديا</a></li>
+              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">تسويق المؤثرين</a></li>
+              <li><a href="#services" className="text-slate-400 hover:text-blue-300 transition-colors">الإعلانات الممولة</a></li>
+            </ul>
+          </div>
+
+          {/* Contact Info */}
+          <div>
+            <h3 className="text-lg font-bold mb-4 text-blue-300">معلومات التواصل</h3>
+            <ul className="space-y-3">
+              <li className="flex items-center gap-3 text-slate-400">
+                <Phone className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                <span dir="ltr">{settings.phone || '+966500000000'}</span>
+              </li>
+              <li className="flex items-center gap-3 text-slate-400">
+                <Mail className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                <span>{settings.email || 'info@spert.sa'}</span>
+              </li>
+              <li className="flex items-center gap-3 text-slate-400">
+                <MapPin className="w-5 h-5 text-blue-400 flex-shrink-0" />
+                <span>{settings.address || 'الرياض، المملكة العربية السعودية'}</span>
+              </li>
+              <li>
+                <a
+                  href={settings.instagram || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 transition-colors text-sm"
+                >
+                  <Instagram className="w-4 h-4" />
+                  <span>@sabaratye</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-slate-400 text-sm">
+            © {new Date().getFullYear()} {settings.logo_text || 'سبرت'}. جميع الحقوق محفوظة.
+          </p>
+
+          {/* Hidden admin button - looks like a tiny dot */}
+          <button
+            onClick={handleSecretClick}
+            className="relative opacity-30 hover:opacity-100 transition-opacity"
+            aria-label="."
+            title="."
+          >
+            <Shield className="w-4 h-4 text-slate-600" />
+            {showHint && (
+              <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 rounded bg-slate-800 text-xs text-slate-300 whitespace-nowrap border border-slate-700">
+                اضغط مرة أخرى للدخول
+              </span>
+            )}
+          </button>
+
+          <p className="text-slate-500 text-xs">
+            صُنع بحب في المملكة العربية السعودية 🇸🇦
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}

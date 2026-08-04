@@ -1,0 +1,95 @@
+'use client'
+
+import { motion } from 'framer-motion'
+import { useInView } from '@/hooks/use-count-up'
+import { ArrowLeft } from 'lucide-react'
+import * as LucideIcons from 'lucide-react'
+
+interface Service {
+  id: string
+  title: string
+  description: string
+  icon: string
+}
+
+export default function Services({ services }: { services: Service[] }) {
+  const { ref, inView } = useInView<HTMLDivElement>(0.1)
+
+  return (
+    <section id="services" ref={ref} className="py-24 bg-white relative overflow-hidden">
+      {/* Background pattern */}
+      <div className="absolute top-0 right-0 w-1/2 h-full opacity-5">
+        <div className="w-full h-full"
+          style={{
+            backgroundImage: 'linear-gradient(45deg, #0066ff 25%, transparent 25%), linear-gradient(-45deg, #0066ff 25%, transparent 25%)',
+            backgroundSize: '60px 60px',
+          }}
+        />
+      </div>
+
+      <div className="container mx-auto px-6 relative">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
+        >
+          <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
+            خدماتنا
+          </span>
+          <h2 className="text-4xl md:text-5xl font-black mb-4">
+            <span className="gradient-text">حلول متكاملة لنمو علامتك</span>
+          </h2>
+          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+            نقدم 5 خدمات احترافية مصممة خصيصاً لتحقيق أهدافك التسويقية
+          </p>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          {services.map((service, index) => (
+            <ServiceCard key={service.id} service={service} index={index} inView={inView} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ServiceCard({ service, index, inView }: { service: Service; index: number; inView: boolean }) {
+  const IconComponent = (LucideIcons as any)[service.icon] || LucideIcons.Sparkles
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      whileHover={{ y: -10, scale: 1.02 }}
+      className="group relative bg-white rounded-2xl p-8 border-2 border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 hover:border-blue-400"
+    >
+      {/* Glow effect on hover */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-400/0 group-hover:from-blue-500/5 group-hover:to-cyan-400/5 rounded-2xl transition-all duration-500" />
+
+      <div className="relative">
+        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-blue-500/30">
+          <IconComponent className="w-8 h-8 text-white" />
+        </div>
+
+        <h3 className="text-2xl font-bold mb-3 text-slate-900 group-hover:text-blue-700 transition-colors">
+          {service.title}
+        </h3>
+
+        <p className="text-slate-600 mb-6 leading-relaxed">
+          {service.description}
+        </p>
+
+        <a
+          href="#contact"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium hover:bg-blue-100 transition-all group-hover:gap-3"
+        >
+          <span>احصل على عرض سعر</span>
+          <ArrowLeft className="w-4 h-4" />
+        </a>
+      </div>
+    </motion.div>
+  )
+}
