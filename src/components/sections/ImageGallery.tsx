@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ChevronLeft, ChevronRight, Image as ImageIcon, ZoomIn } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, Image as ImageIcon, ZoomIn, Loader2 } from 'lucide-react'
 
 interface GalleryItem {
   id: string
@@ -14,6 +14,7 @@ interface GalleryItem {
 
 export default function ImageGallery({ items, settings }: { items: GalleryItem[]; settings: Record<string, string> }) {
   const [selected, setSelected] = useState<number | null>(null)
+  const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set())
 
   // Only show images
   const images = items.filter(i => i.type === 'image')
@@ -31,6 +32,10 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
     setSelected(prev => prev === null ? null : (prev - 1 + images.length) % images.length)
   }
 
+  const handleImageLoad = (url: string) => {
+    setLoadedImages(prev => new Set(prev).add(url))
+  }
+
   return (
     <section id="gallery" className="py-14 bg-gradient-to-b from-white to-blue-50 relative overflow-hidden snap-start">
       <div className="container mx-auto px-6">
@@ -40,7 +45,7 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
           transition={{ duration: 0.6 }}
           className="text-center mb-10"
         >
-          <span className="inline-block px-4 py-2 rounded-full bg-blue-50 text-blue-700 text-sm font-medium mb-4 border border-blue-200">
+          <span className="inline-block px-4 py-2 rounded-full modern-badge text-blue-700 text-sm font-medium mb-4">
             {settings.gallery_badge || 'معرض الصور'}
           </span>
           <h2 className="text-4xl md:text-5xl font-black mb-4">
@@ -61,15 +66,31 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
               transition={{ duration: 0.4, delay: i * 0.05 }}
               whileHover={{ y: -5, scale: 1.02 }}
               onClick={() => openLightbox(i)}
-              className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-2xl transition-shadow"
+              className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-2xl transition-shadow bg-slate-100"
             >
+              {/* Loading skeleton */}
+              {!loadedImages.has(img.url) && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
+                  <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                </div>
+              )}
+
               <img
                 src={img.url}
                 alt={img.title || `صورة ${i + 1}`}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                loading="lazy"
+                className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
+                  loadedImages.has(img.url) ? 'opacity-100' : 'opacity-0'
+                }`}
+                onLoad={() => handleImageLoad(img.url)}
+                onError={(e) => {
+                  console.error('Image failed to load:', img.url)
+                  const target = e.target as HTMLImageElement
+                  target.style.display = 'none'
+                }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
+
+              {/* Overlay on hover */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 pointer-events-none">
                 {img.title && <p className="text-white text-sm font-bold">{img.title}</p>}
                 <div className="flex items-center gap-1 text-white/80 text-xs mt-1">
                   <ZoomIn className="w-3 h-3" />

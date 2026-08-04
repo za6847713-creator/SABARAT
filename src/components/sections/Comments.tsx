@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { MessageCircle, Send, Loader2, CheckCircle, User, Clock, Eye, EyeOff } from 'lucide-react'
+import { MessageCircle, Send, Loader2, CheckCircle, User, Clock, Eye } from 'lucide-react'
 
 interface Comment {
   id: string
@@ -167,11 +167,10 @@ export default function Comments({ comments: serverComments, settings, backgroun
           </p>
         </motion.div>
 
-        {/* Privacy notice */}
-        <div className="max-w-2xl mx-auto mb-6 bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center gap-2">
-          <EyeOff className="w-5 h-5 text-blue-600 flex-shrink-0" />
-          <p className="text-xs md:text-sm text-blue-800">
-            <strong>خصوصية تعليقاتك:</strong> تعليقك يظهر لك فقط. لا أحد غيرك يراه حتى توافق الإدارة.
+        {/* Privacy notice - subtle, not prominent */}
+        <div className="max-w-2xl mx-auto mb-6">
+          <p className="text-center text-xs text-slate-500">
+            🔒 تعليقك يظهر لك، والإدارة ستراجعه قبل نشره للجميع
           </p>
         </div>
 

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sparkles } from 'lucide-react'
+import { Menu, X, Sparkles, Grid3x3 } from 'lucide-react'
+import Link from 'next/link'
 
 interface HeaderProps {
   settings: Record<string, string>
@@ -12,6 +13,7 @@ export default function Header({ settings }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [logoExpanded, setLogoExpanded] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [quickNavOpen, setQuickNavOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
@@ -20,10 +22,21 @@ export default function Header({ settings }: HeaderProps) {
   }, [])
 
   const navLinks = [
-    { href: '#services', label: 'خدماتنا' },
-    { href: '#case-study', label: 'دراسة حالة' },
-    { href: '#testimonials', label: 'آراء العملاء' },
-    { href: '#contact', label: 'تواصل معنا' },
+    { href: '#services', label: 'خدماتنا', icon: '🎯' },
+    { href: '#case-study', label: 'دراسة حالة', icon: '📊' },
+    { href: '#gallery', label: 'معرض الصور', icon: '🖼️' },
+    { href: '#videos', label: 'الفيديوهات', icon: '🎬' },
+    { href: '#testimonials', label: 'آراء العملاء', icon: '⭐' },
+    { href: '#contact', label: 'تواصل معنا', icon: '📞' },
+    { href: '#comments', label: 'التعليقات', icon: '💬' },
+  ]
+
+  const quickNavLinks = [
+    { href: '#hero', label: 'البداية', icon: '🏠', color: 'from-blue-500 to-cyan-500' },
+    { href: '#services', label: 'الخدمات', icon: '🎯', color: 'from-purple-500 to-pink-500' },
+    { href: '#gallery', label: 'الصور', icon: '🖼️', color: 'from-orange-500 to-red-500' },
+    { href: '#videos', label: 'الفيديو', icon: '🎬', color: 'from-green-500 to-emerald-500' },
+    { href: '#contact', label: 'تواصل', icon: '📞', color: 'from-yellow-500 to-orange-500' },
   ]
 
   return (
@@ -74,13 +87,14 @@ export default function Header({ settings }: HeaderProps) {
           </motion.button>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="px-4 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-all font-medium"
+                className="px-3 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-all font-medium text-sm flex items-center gap-1"
               >
+                <span className="text-xs">{link.icon}</span>
                 {link.label}
               </a>
             ))}
@@ -95,7 +109,7 @@ export default function Header({ settings }: HeaderProps) {
           {/* Mobile menu button */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"
+            className="lg:hidden w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center"
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -108,7 +122,7 @@ export default function Header({ settings }: HeaderProps) {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="md:hidden bg-white border-t border-slate-100 overflow-hidden"
+              className="lg:hidden bg-white border-t border-slate-100 overflow-hidden"
             >
               <div className="container mx-auto px-6 py-4 space-y-2">
                 {navLinks.map((link) => (
@@ -116,8 +130,9 @@ export default function Header({ settings }: HeaderProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-slate-700 hover:bg-blue-50 hover:text-blue-700"
                   >
+                    <span>{link.icon}</span>
                     {link.label}
                   </a>
                 ))}
@@ -134,7 +149,55 @@ export default function Header({ settings }: HeaderProps) {
         </AnimatePresence>
       </motion.header>
 
-      {/* Expanded Logo Modal - يظهر كبير عند الضغط */}
+      {/* === Floating Quick Navigation === */}
+      <motion.button
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: 1 }}
+        onClick={() => setQuickNavOpen(!quickNavOpen)}
+        className="fixed left-6 bottom-24 z-40 w-14 h-14 rounded-full gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 hover:scale-110 transition-transform"
+        aria-label="التنقل السريع"
+      >
+        <motion.div
+          animate={{ rotate: quickNavOpen ? 90 : 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          <Grid3x3 className="w-6 h-6 text-white" />
+        </motion.div>
+      </motion.button>
+
+      {/* Quick Nav Menu */}
+      <AnimatePresence>
+        {quickNavOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.9 }}
+            className="fixed left-6 bottom-44 z-40 bg-white rounded-2xl shadow-2xl border border-blue-100 p-3 w-56"
+          >
+            <p className="text-xs text-slate-500 mb-2 px-2 font-medium">التنقل السريع</p>
+            <div className="space-y-1">
+              {quickNavLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setQuickNavOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 transition-all group"
+                >
+                  <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${link.color} flex items-center justify-center text-sm`}>
+                    {link.icon}
+                  </div>
+                  <span className="text-sm font-medium text-slate-700 group-hover:text-blue-700">
+                    {link.label}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Expanded Logo Modal */}
       <AnimatePresence>
         {logoExpanded && (
           <motion.div
@@ -159,9 +222,8 @@ export default function Header({ settings }: HeaderProps) {
                   scale: [1, 1.05, 1],
                 }}
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-48 h-48 mx-auto mb-8 rounded-3xl gradient-bg flex items-center justify-center shadow-2xl shadow-blue-500/50 relative"
+                className="w-48 h-48 mx-auto mb-8 rounded-3xl gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/50 relative"
               >
-                {/* Glow */}
                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-400 to-cyan-300 blur-2xl opacity-50" />
                 <span className="relative text-white font-black text-9xl">س</span>
               </motion.div>
@@ -193,10 +255,30 @@ export default function Header({ settings }: HeaderProps) {
                 {settings.hero_title || 'نصنع المحتوى الذي يصنع الفرق'}
               </motion.p>
 
-              <motion.button
+              {/* Quick links from logo modal */}
+              <motion.div
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.9 }}
+                className="flex flex-wrap gap-2 justify-center max-w-md mx-auto mb-6"
+              >
+                {navLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setLogoExpanded(false)}
+                    className="px-4 py-2 rounded-full bg-white/10 backdrop-blur-md text-white border border-white/20 hover:bg-white/20 transition-all text-sm flex items-center gap-1"
+                  >
+                    <span>{link.icon}</span>
+                    {link.label}
+                  </a>
+                ))}
+              </motion.div>
+
+              <motion.button
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 1.1 }}
                 onClick={() => setLogoExpanded(false)}
                 className="px-8 py-3 rounded-xl bg-white/10 backdrop-blur-md text-white border border-white/20 hover:bg-white/20 transition-all font-medium"
               >
