@@ -80,7 +80,7 @@ export default function Home() {
       <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
 
       {show('show_chatbot') && <Chatbot settings={s} />}
-      <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
+      <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} settings={s} />
     </main>
   )
 }

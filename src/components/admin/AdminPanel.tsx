@@ -8,9 +8,10 @@ import AdminDashboard from './AdminDashboard'
 interface AdminPanelProps {
   isOpen: boolean
   onClose: () => void
+  settings?: Record<string, string>
 }
 
-export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
+export default function AdminPanel({ isOpen, onClose, settings = {} }: AdminPanelProps) {
   const [authed, setAuthed] = useState(false)
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(false)
@@ -19,7 +20,6 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
 
   useEffect(() => {
     if (isOpen) {
-      // Always start with empty fields
       setCode('')
       setError('')
       checkSession()
@@ -57,7 +57,6 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
         setCode('')
       } else {
         setError('كود خاطئ')
-        // Redirect to homepage immediately on wrong code
         setTimeout(() => {
           onClose()
           setCode('')
@@ -81,6 +80,13 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
     onClose()
   }
 
+  // Settings-based values for login screen
+  const logoImage = settings.logo_image
+  const logoText = settings.logo_text || 'سبرت'
+  const logoBgColor = settings.logo_bg_color || '#0066ff'
+  const loginTitle = settings.login_title || 'منطقة محمية'
+  const loginSubtitle = settings.login_subtitle || 'أدخل الرمز للمتابعة'
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -96,29 +102,30 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col"
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex flex-col"
           >
             {authed && user ? (
               <>
-                {/* Top bar - only visible after auth
-                    Stealth mode: super admin's username is hidden, shown as "مدير" */}
+                {/* Top bar - uses logo settings */}
                 <div className="gradient-bg px-4 md:px-6 py-2 md:py-3 flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                      <span className="text-white font-black text-base md:text-xl">س</span>
-                    </div>
+                    {/* Logo in top bar - uses settings */}
+                    {logoImage ? (
+                      <img src={logoImage} alt={logoText} className="w-8 h-8 md:w-10 md:h-10 object-contain rounded-lg bg-white/20 p-1" />
+                    ) : (
+                      <div
+                        className="w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center"
+                      >
+                        <span className="text-white font-black text-base md:text-xl">
+                          {logoText.charAt(0)}
+                        </span>
+                      </div>
+                    )}
                     <div>
                       <h2 className="text-white font-bold text-sm md:text-base">لوحة التحكم</h2>
                       <div className="flex items-center gap-2 text-white/80 text-[10px] md:text-xs">
-                        {/* Stealth: hide super admin's username, show "مدير" instead */}
                         <span>{user.role === 'super' ? 'مدير' : user.username}</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold ${
-                          user.role === 'super'
-                            ? 'bg-white/20 text-white' /* No special marker for super - hidden */
-                            : user.role === 'commenter'
-                              ? 'bg-white/20'
-                              : 'bg-white/20'
-                        }`}>
+                        <span className={`px-1.5 py-0.5 rounded-full text-[9px] md:text-[10px] font-bold bg-white/20`}>
                           {user.role === 'commenter' ? '💬 تعليقات' : '👤 مدير'}
                         </span>
                       </div>
@@ -143,7 +150,7 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                 <AdminDashboard user={user} />
               </>
             ) : (
-              /* === DISGUISED LOGIN — appears as a simple verification form === */
+              /* === DISGUISED LOGIN — uses logo settings === */
               <>
                 <div className="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -161,11 +168,26 @@ export default function AdminPanel({ isOpen, onClose }: AdminPanelProps) {
                 <div className="flex-1 flex items-center justify-center p-6 md:p-8 bg-gradient-to-b from-slate-50 to-white">
                   <form onSubmit={handleLogin} className="w-full max-w-sm space-y-5">
                     <div className="text-center mb-6">
-                      <div className="w-16 h-16 rounded-2xl gradient-bg flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30">
-                        <Lock className="w-8 h-8 text-white" />
-                      </div>
-                      <h3 className="text-xl font-bold text-slate-900">منطقة محمية</h3>
-                      <p className="text-slate-500 mt-1 text-sm">أدخل الرمز للمتابعة</p>
+                      {/* Logo - uses settings */}
+                      {logoImage ? (
+                        <img
+                          src={logoImage}
+                          alt={logoText}
+                          className="w-16 h-16 object-contain rounded-2xl mx-auto mb-4 shadow-lg"
+                        />
+                      ) : (
+                        <div
+                          className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30"
+                          style={{ background: `linear-gradient(135deg, ${logoBgColor}, ${logoBgColor}cc)` }}
+                        >
+                          <span className="text-white font-black text-2xl">
+                            {logoText.charAt(0)}
+                          </span>
+                        </div>
+                      )}
+                      {/* Title and subtitle - uses settings */}
+                      <h3 className="text-xl font-bold text-slate-900">{loginTitle}</h3>
+                      <p className="text-slate-500 mt-1 text-sm">{loginSubtitle}</p>
                     </div>
 
                     <div>

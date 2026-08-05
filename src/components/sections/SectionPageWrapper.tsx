@@ -76,7 +76,7 @@ export default function SectionPageWrapper({ children, title, badge }: SectionPa
       <Footer settings={s} onOpenAdmin={() => setAdminOpen(true)} />
 
       {s.show_chatbot !== '0' && <Chatbot settings={s} />}
-      <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
+      <AdminPanel isOpen={adminOpen} onClose={() => setAdminOpen(false)} settings={s} />
     </div>
   )
 }

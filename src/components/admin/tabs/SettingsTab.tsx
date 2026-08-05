@@ -51,6 +51,7 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
     { id: 'page', label: 'وضع الصفحة' },
     { id: 'gallery', label: 'المعارض' },
     { id: 'comments', label: 'التعليقات' },
+    { id: 'login', label: 'شاشة الدخول' },
     { id: 'codes', label: 'رموز الدخول', superOnly: true },
     { id: 'brand', label: 'الشعار' },
     { id: 'hero', label: 'Hero' },
@@ -238,6 +239,20 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
             }} className="btn-blue px-4 py-2 rounded-lg font-medium text-sm">
               تطبيق رمز المدير العادي
             </button>
+          </div>
+        )}
+
+        {section === 'login' && (
+          <div className="space-y-3">
+            <h3 className="font-bold mb-3">شاشة الدخول للوحة التحكم</h3>
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
+              <p className="text-blue-800 text-xs">
+                💡 هذه الإعدادات تتحكم في شكل شاشة الدخول (التي تظهر عند الضغط 3 مرات على الزر المخفي).
+                الشعار ولونه يتم استخدامها من تبويب "الشعار" — لا تحتاج لتغييرها هنا.
+              </p>
+            </div>
+            <Field label="عنوان شاشة الدخول" value={settings.login_title || ''} onChange={(v) => update('login_title', v)} placeholder="منطقة محمية" />
+            <Field label="الوصف تحت العنوان" value={settings.login_subtitle || ''} onChange={(v) => update('login_subtitle', v)} placeholder="أدخل الرمز للمتابعة" />
           </div>
         )}
 
