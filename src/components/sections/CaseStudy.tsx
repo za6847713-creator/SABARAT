@@ -1,11 +1,11 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from '@/hooks/use-count-up'
 import { Target, Lightbulb, TrendingUp, Heart, Eye } from 'lucide-react'
 
 export default function CaseStudy({ settings, backgrounds }: { settings: Record<string, string>; backgrounds?: Record<string, any> }) {
-  const { ref, inView } = useInView<HTMLDivElement>(0.15)
+  // Always visible - no useInView needed (causes issues in snap mode)
+  const inView = true
 
   const bg = backgrounds?.case_study
   const bgStyle: React.CSSProperties = {}
@@ -53,7 +53,7 @@ export default function CaseStudy({ settings, backgrounds }: { settings: Record<
   ]
 
   return (
-    <section id="case-study" ref={ref} className="py-14 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start" style={bgStyle}>
+    <section id="case-study" className="py-14 bg-gradient-to-b from-blue-50 to-white relative overflow-hidden snap-start" style={bgStyle}>
       {bg?.bgImage && bg?.overlay && (
         <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
       )}

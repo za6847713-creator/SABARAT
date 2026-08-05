@@ -1,8 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from '@/hooks/use-count-up'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
 import Link from 'next/link'
 
@@ -14,7 +13,7 @@ interface Service {
 }
 
 export default function Services({ services, settings, backgrounds }: { services: Service[]; settings: Record<string, string>; backgrounds?: Record<string, any> }) {
-  const { ref, inView } = useInView<HTMLDivElement>(0.1)
+  const inView = true
 
   const bg = backgrounds?.services
   const bgStyle: React.CSSProperties = {}
@@ -27,7 +26,7 @@ export default function Services({ services, settings, backgrounds }: { services
   const textStyle: React.CSSProperties = bg?.textColor ? { color: bg.textColor } : {}
 
   return (
-    <section id="services" ref={ref} className="py-14 bg-white relative overflow-hidden snap-start" style={bgStyle}>
+    <section id="services" className="py-14 bg-white relative overflow-hidden snap-start" style={bgStyle}>
       {bg?.bgImage && bg?.overlay && (
         <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
       )}
