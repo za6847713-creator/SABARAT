@@ -399,10 +399,15 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
         {section === 'social' && (
           <div className="space-y-3">
             <h3 className="font-bold mb-3">السوشيال ميديا</h3>
-            <Field label="إنستغرام" value={settings.instagram || ''} onChange={(v) => update('instagram', v)} ltr />
-            <Field label="تويتر" value={settings.twitter || ''} onChange={(v) => update('twitter', v)} ltr />
-            <Field label="يوتيوب" value={settings.youtube || ''} onChange={(v) => update('youtube', v)} ltr />
-            <Field label="تيك توك" value={settings.tiktok || ''} onChange={(v) => update('tiktok', v)} ltr />
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
+              <p className="text-blue-800 text-xs">
+                💡 الرابط الفارغ أو "#" يعني أن الأيقونة لن تظهر في الموقع. ضع رابطاً صحيحاً لإظهارها.
+              </p>
+            </div>
+            <Field label="إنستغرام (رابط كامل)" value={settings.instagram || ''} onChange={(v) => update('instagram', v)} ltr placeholder="https://instagram.com/sabaratye" />
+            <Field label="تويتر / X (رابط كامل)" value={settings.twitter || ''} onChange={(v) => update('twitter', v)} ltr placeholder="https://twitter.com/sabaratye أو اتركه فارغاً" />
+            <Field label="يوتيوب (رابط كامل)" value={settings.youtube || ''} onChange={(v) => update('youtube', v)} ltr placeholder="https://youtube.com/@sabaratye أو اتركه فارغاً" />
+            <Field label="تيك توك (رابط كامل)" value={settings.tiktok || ''} onChange={(v) => update('tiktok', v)} ltr placeholder="https://tiktok.com/@sabaratye أو اتركه فارغاً" />
           </div>
         )}
       </div>

@@ -36,11 +36,12 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
     }
   }
 
+  // Social links - only show if URL is set and not '#'
   const socialLinks = [
-    { icon: Instagram, url: settings.instagram || '#', label: 'إنستغرام', color: 'hover:bg-pink-500' },
-    { icon: Twitter, url: settings.twitter || '#', label: 'تويتر', color: 'hover:bg-blue-400' },
-    { icon: Youtube, url: settings.youtube || '#', label: 'يوتيوب', color: 'hover:bg-red-500' },
-  ]
+    { icon: Instagram, url: settings.instagram, label: 'إنستغرام', color: 'hover:bg-pink-500', showKey: 'show_instagram' },
+    { icon: Twitter, url: settings.twitter, label: 'تويتر', color: 'hover:bg-blue-400', showKey: 'show_twitter' },
+    { icon: Youtube, url: settings.youtube, label: 'يوتيوب', color: 'hover:bg-red-500', showKey: 'show_youtube' },
+  ].filter(s => s.url && s.url !== '#' && s.url.trim() !== '')
 
   const whatsappNumber = settings.whatsapp || '966500000000'
   const whatsappLink = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('مرحباً، أريد الاستفسار عن خدماتكم')}`

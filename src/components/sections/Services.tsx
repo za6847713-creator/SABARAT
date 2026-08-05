@@ -83,37 +83,35 @@ function ServiceCard({ service, index, inView, ctaText }: { service: Service; in
       initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay: index * 0.1 }}
+      whileHover={{ y: -10 }}
     >
-            <Link href={`/services/${service.id}`} className="block h-full">
-            <div
-              whileHover={{ y: -10 }}
-              className="group relative bg-white rounded-2xl p-8 border-2 border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 hover:border-blue-400 cursor-pointer h-full service-card-2026"
-            >
-              {/* Glow effect on hover */}
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-400/0 group-hover:from-blue-500/5 group-hover:to-cyan-400/5 rounded-2xl transition-all duration-500" />
+      <Link href={`/services/${service.id}`} className="block h-full">
+        <div className="group relative bg-white rounded-2xl p-8 border-2 border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-300 hover:border-blue-400 cursor-pointer h-full service-card-2026">
+          {/* Glow effect on hover */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-cyan-400/0 group-hover:from-blue-500/5 group-hover:to-cyan-400/5 rounded-2xl transition-all duration-500" />
 
-              <div className="relative">
-                {/* Icon with animated gradient */}
-                <div className="w-16 h-16 rounded-2xl gradient-bg-modern flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-blue-500/30">
-                  <IconComponent className="w-8 h-8 text-white" />
-                </div>
-
-                {/* Title */}
-                <h3 className="text-2xl font-bold mb-3 text-slate-900 group-hover:text-blue-700 transition-colors">
-                  {service.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-slate-600 mb-6 leading-relaxed">{service.description}</p>
-
-                {/* CTA with arrow */}
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium hover:bg-blue-100 transition-all group-hover:gap-3">
-                  <span>اعرف المزيد</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </div>
-              </div>
+          <div className="relative">
+            {/* Icon with animated gradient */}
+            <div className="w-16 h-16 rounded-2xl gradient-bg-modern flex items-center justify-center mb-6 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg shadow-blue-500/30">
+              <IconComponent className="w-8 h-8 text-white" />
             </div>
-            </Link>
+
+            {/* Title */}
+            <h3 className="text-2xl font-bold mb-3 text-slate-900 group-hover:text-blue-700 transition-colors">
+              {service.title}
+            </h3>
+
+            {/* Description */}
+            <p className="text-slate-600 mb-6 leading-relaxed">{service.description}</p>
+
+            {/* CTA with arrow */}
+            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-50 text-blue-700 font-medium hover:bg-blue-100 transition-all group-hover:gap-3">
+              <span>اعرف المزيد</span>
+              <ArrowLeft className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </Link>
     </motion.div>
   )
 }
