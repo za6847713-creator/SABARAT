@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: 'تم استلام تعليقك! سيظهر لك أدناه. الإدارة ستراجعه قريباً. 🌟',
+      message: 'تم استلام تعليقك بنجاح! 🌟',
       comment: {
         id: comment.id,
         name: comment.name,

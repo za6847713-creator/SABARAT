@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { MessageCircle, Send, Loader2, CheckCircle, User, Clock, Eye } from 'lucide-react'
+import { MessageCircle, Send, Loader2, CheckCircle, User, Clock } from 'lucide-react'
 
 interface Comment {
   id: string
@@ -163,16 +163,9 @@ export default function Comments({ comments: serverComments, settings, backgroun
             <span className="gradient-text">{settings.comments_title || 'تعليقات الزوار'}</span>
           </h2>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            {settings.comments_subtitle || 'شاركنا رأيك! تعليقك سيظهر لك، والإدارة ستراجعه.'}
+            {settings.comments_subtitle || 'شاركنا رأيك!'}
           </p>
         </motion.div>
-
-        {/* Privacy notice - subtle, not prominent */}
-        <div className="max-w-2xl mx-auto mb-6">
-          <p className="text-center text-xs text-slate-500">
-            🔒 تعليقك يظهر لك، والإدارة ستراجعه قبل نشره للجميع
-          </p>
-        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
           {/* Comment form */}
@@ -231,7 +224,7 @@ export default function Comments({ comments: serverComments, settings, backgroun
                   animate={{ opacity: 1, y: 0 }}
                   className="text-green-600 text-center text-sm bg-green-50 p-3 rounded-lg border border-green-200"
                 >
-                  ✅ تم استلام تعليقك! يظهر في القائمة بجانبك. الإدارة ستراجعه قريباً.
+                  ✅ تم استلام تعليقك بنجاح!
                 </motion.div>
               )}
               {status === 'error' && (
@@ -254,7 +247,7 @@ export default function Comments({ comments: serverComments, settings, backgroun
             className="bg-white rounded-2xl p-6 shadow-lg border border-blue-100 max-h-[500px] overflow-y-auto"
           >
             <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-blue-600" />
+              <MessageCircle className="w-5 h-5 text-blue-600" />
               تعليقاتي ({myComments.length})
             </h3>
             {myComments.length === 0 ? (

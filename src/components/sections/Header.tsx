@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sparkles, Grid3x3 } from 'lucide-react'
+import { Menu, X, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 
 interface HeaderProps {
@@ -12,7 +12,6 @@ interface HeaderProps {
 export default function Header({ settings }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [quickNavOpen, setQuickNavOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50)
@@ -29,14 +28,6 @@ export default function Header({ settings }: HeaderProps) {
     { href: '/testimonials', label: 'آراء العملاء' },
     { href: '/contact', label: 'تواصل معنا' },
     { href: '/comments', label: 'التعليقات' },
-  ]
-
-  const quickNavLinks = [
-    { href: '/', label: 'البداية' },
-    { href: '/services', label: 'الخدمات' },
-    { href: '/gallery', label: 'الصور' },
-    { href: '/videos', label: 'الفيديو' },
-    { href: '/contact', label: 'تواصل' },
   ]
 
   return (
@@ -146,54 +137,6 @@ export default function Header({ settings }: HeaderProps) {
           )}
         </AnimatePresence>
       </motion.header>
-
-      {/* === Floating Quick Navigation - BLUE ICON === */}
-      <motion.button
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 1 }}
-        onClick={() => setQuickNavOpen(!quickNavOpen)}
-        className="fixed left-6 bottom-24 z-40 w-14 h-14 rounded-full gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 hover:scale-110 transition-transform glow-pulse"
-        aria-label="التنقل السريع"
-      >
-        <motion.div
-          animate={{ rotate: quickNavOpen ? 90 : 0 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Grid3x3 className="w-6 h-6 text-white" />
-        </motion.div>
-      </motion.button>
-
-      {/* Quick Nav Menu - all blue icons */}
-      <AnimatePresence>
-        {quickNavOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed left-6 bottom-44 z-40 bg-white rounded-2xl shadow-2xl border border-blue-100 p-3 w-56 glass-2026"
-          >
-            <p className="text-xs text-slate-500 mb-2 px-2 font-medium">التنقل السريع</p>
-            <div className="space-y-1">
-              {quickNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setQuickNavOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition-all group"
-                >
-                  <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
-                    <div className="w-2 h-2 rounded-full bg-white" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-700 group-hover:text-blue-700">
-                    {link.label}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
     </>
   )

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ChevronLeft, ChevronRight, Image as ImageIcon, ZoomIn, Loader2 } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight, ZoomIn, Loader2, ImageOff } from 'lucide-react'
 
 interface GalleryItem {
   id: string
@@ -15,6 +15,7 @@ interface GalleryItem {
 export default function ImageGallery({ items, settings }: { items: GalleryItem[]; settings: Record<string, string> }) {
   const [selected, setSelected] = useState<number | null>(null)
   const [loadedImages, setLoadedImages] = useState<Set<string>>(new Set())
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set())
 
   // Only show images
   const images = items.filter(i => i.type === 'image')
@@ -34,6 +35,10 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
 
   const handleImageLoad = (url: string) => {
     setLoadedImages(prev => new Set(prev).add(url))
+  }
+
+  const handleImageError = (url: string) => {
+    setFailedImages(prev => new Set(prev).add(url))
   }
 
   return (
@@ -56,7 +61,7 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
           </p>
         </motion.div>
 
-        {/* Masonry-like grid */}
+        {/* Image grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-w-6xl mx-auto">
           {images.map((img, i) => (
             <motion.div
@@ -68,35 +73,41 @@ export default function ImageGallery({ items, settings }: { items: GalleryItem[]
               onClick={() => openLightbox(i)}
               className="group relative aspect-square rounded-xl overflow-hidden cursor-pointer shadow-md hover:shadow-2xl transition-shadow bg-slate-100"
             >
-              {/* Loading skeleton */}
-              {!loadedImages.has(img.url) && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-100">
+              {/* Loading spinner */}
+              {!loadedImages.has(img.url) && !failedImages.has(img.url) && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-100 z-10">
                   <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
                 </div>
               )}
 
-              <img
-                src={img.url}
-                alt={img.title || `صورة ${i + 1}`}
-                className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
-                  loadedImages.has(img.url) ? 'opacity-100' : 'opacity-0'
-                }`}
-                onLoad={() => handleImageLoad(img.url)}
-                onError={(e) => {
-                  console.error('Image failed to load:', img.url)
-                  const target = e.target as HTMLImageElement
-                  target.style.display = 'none'
-                }}
-              />
+              {/* Error state */}
+              {failedImages.has(img.url) ? (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-slate-400">
+                  <ImageOff className="w-8 h-8 mb-1" />
+                  <span className="text-xs">تعذر تحميل الصورة</span>
+                </div>
+              ) : (
+                <img
+                  src={img.url}
+                  alt={img.title || `صورة ${i + 1}`}
+                  className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${
+                    loadedImages.has(img.url) ? 'opacity-100' : 'opacity-0'
+                  }`}
+                  onLoad={() => handleImageLoad(img.url)}
+                  onError={() => handleImageError(img.url)}
+                />
+              )}
 
               {/* Overlay on hover */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 pointer-events-none">
-                {img.title && <p className="text-white text-sm font-bold">{img.title}</p>}
-                <div className="flex items-center gap-1 text-white/80 text-xs mt-1">
-                  <ZoomIn className="w-3 h-3" />
-                  <span>اضغط للتكبير</span>
+              {!failedImages.has(img.url) && (
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3 pointer-events-none">
+                  {img.title && <p className="text-white text-sm font-bold">{img.title}</p>}
+                  <div className="flex items-center gap-1 text-white/80 text-xs mt-1">
+                    <ZoomIn className="w-3 h-3" />
+                    <span>اضغط للتكبير</span>
+                  </div>
                 </div>
-              </div>
+              )}
             </motion.div>
           ))}
         </div>
