@@ -34,7 +34,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     { id: 'blog', label: 'المدونة', icon: FileText, short: 'مدونة', roles: ['super', 'user'] },
     { id: 'testimonials', label: 'الشهادات', icon: Star, short: 'شهادات', roles: ['super', 'user'] },
     { id: 'comments', label: 'التعليقات', icon: MessageCircle, short: 'تعليقات', roles: ['super', 'commenter'] },
-    { id: 'gallery', label: 'معرض الصور والفيديو', icon: Images, short: 'معرض', roles: ['super', 'user'] },
+    { id: 'gallery', label: 'معرض الصور', icon: Images, short: 'معرض', roles: ['super', 'user'] },
     { id: 'logo', label: 'الشعار واللوقو', icon: Image, short: 'شعار', roles: ['super', 'user'] },
     { id: 'sections', label: 'أقسام مخصصة', icon: Plus, short: 'أقسام', roles: ['super', 'user'] },
     { id: 'backgrounds', label: 'الخلفيات', icon: Palette, short: 'خلفيات', roles: ['super', 'user'] },

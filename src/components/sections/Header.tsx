@@ -24,7 +24,6 @@ export default function Header({ settings }: HeaderProps) {
     { href: '/services', label: 'خدماتنا' },
     { href: '/case-study', label: 'دراسة حالة' },
     { href: '/gallery', label: 'معرض الصور' },
-    { href: '/videos', label: 'الفيديوهات' },
     { href: '/testimonials', label: 'آراء العملاء' },
     { href: '/contact', label: 'تواصل معنا' },
     { href: '/comments', label: 'التعليقات' },

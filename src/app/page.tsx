@@ -8,7 +8,6 @@ import Services from '@/components/sections/Services'
 import CaseStudy from '@/components/sections/CaseStudy'
 import Testimonials from '@/components/sections/Testimonials'
 import ImageGallery from '@/components/sections/ImageGallery'
-import VideoGallery from '@/components/sections/VideoGallery'
 import Contact from '@/components/sections/Contact'
 import Comments from '@/components/sections/Comments'
 import CustomSectionRenderer from '@/components/sections/CustomSectionRenderer'
@@ -84,9 +83,6 @@ export default function Home() {
 
       {/* === Image Gallery === */}
       {show('show_gallery') && <ImageGallery items={galleryItems} settings={s} />}
-
-      {/* === Video Gallery === */}
-      {show('show_videos') && <VideoGallery items={galleryItems} settings={s} />}
 
       {show('show_testimonials') && <Testimonials testimonials={data.testimonials || []} settings={s} backgrounds={data.backgrounds || {}} />}
 
