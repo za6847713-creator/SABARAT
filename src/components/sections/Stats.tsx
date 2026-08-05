@@ -16,17 +16,24 @@ export default function Stats({ stats, settings, backgrounds }: { stats: Stat[];
   const { ref, inView } = useInView<HTMLDivElement>(0.3)
 
   const bg = backgrounds?.stats
+  const hasCustomBg = bg && (bg.bgColor || bg.bgImage)
   const bgStyle: React.CSSProperties = {}
-  if (bg?.bgColor) bgStyle.backgroundColor = bg.bgColor
-  if (bg?.bgImage) {
-    bgStyle.backgroundImage = `url(${bg.bgImage})`
-    bgStyle.backgroundSize = 'cover'
-    bgStyle.backgroundPosition = 'center'
+  if (hasCustomBg) {
+    if (bg.bgColor) bgStyle.backgroundColor = bg.bgColor
+    if (bg.bgImage) {
+      bgStyle.backgroundImage = `url(${bg.bgImage})`
+      bgStyle.backgroundSize = 'cover'
+      bgStyle.backgroundPosition = 'center'
+    }
   }
   const textStyle: React.CSSProperties = bg?.textColor ? { color: bg.textColor } : {}
 
   return (
-    <section ref={ref} className="py-12 relative overflow-hidden snap-start" style={bgStyle}>
+    <section
+      ref={ref}
+      className={`py-12 relative overflow-hidden snap-start ${!hasCustomBg ? 'bg-gradient-to-b from-white to-blue-50' : ''}`}
+      style={bgStyle}
+    >
       {bg?.bgImage && bg?.overlay && (
         <div className="absolute inset-0" style={{ backgroundColor: bg.overlay }} />
       )}

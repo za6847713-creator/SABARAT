@@ -591,3 +591,243 @@ body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+
+/* === 2026 POWER UPGRADES === */
+
+/* Liquid gradient background */
+@keyframes liquid-gradient {
+  0%, 100% { transform: translate(0%, 0%) rotate(0deg); }
+  33% { transform: translate(2%, -2%) rotate(120deg); }
+  66% { transform: translate(-2%, 2%) rotate(240deg); }
+}
+
+.liquid-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-bg::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: conic-gradient(
+    from 0deg,
+    #0066ff,
+    #00b8ff,
+    #00d4ff,
+    #0066ff
+  );
+  animation: liquid-gradient 20s linear infinite;
+  opacity: 0.1;
+  z-index: 0;
+}
+
+/* Advanced glow text */
+.glow-text-blue {
+  text-shadow:
+    0 0 10px rgba(0, 102, 255, 0.5),
+    0 0 20px rgba(0, 102, 255, 0.3),
+    0 0 30px rgba(0, 184, 255, 0.2);
+}
+
+/* Modern noise texture overlay */
+.noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Smooth elastic bounce */
+@keyframes elastic-bounce {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.elastic-in {
+  animation: elastic-bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Premium gradient mesh */
+.mesh-premium {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 27% 37%, rgba(0, 102, 255, 0.15) 0px, transparent 50%),
+    radial-gradient(at 97% 21%, rgba(0, 184, 255, 0.12) 0px, transparent 50%),
+    radial-gradient(at 52% 99%, rgba(0, 212, 255, 0.1) 0px, transparent 50%),
+    radial-gradient(at 10% 29%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+    radial-gradient(at 97% 96%, rgba(0, 102, 255, 0.1) 0px, transparent 50%),
+    radial-gradient(at 33% 50%, rgba(0, 184, 255, 0.06) 0px, transparent 50%),
+    radial-gradient(at 79% 53%, rgba(0, 212, 255, 0.08) 0px, transparent 50%);
+}
+
+/* Modern skeleton loader */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-2026 {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 102, 255, 0.05) 25%,
+    rgba(0, 102, 255, 0.1) 50%,
+    rgba(0, 102, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+}
+
+/* Premium button with depth */
+.btn-premium {
+  position: relative;
+  background: linear-gradient(135deg, #0066ff 0%, #00b8ff 100%);
+  color: white;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow:
+    0 4px 20px rgba(0, 102, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.btn-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  transition: left 0.6s;
+}
+
+.btn-premium:hover::before {
+  left: 100%;
+}
+
+.btn-premium:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 30px rgba(0, 102, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-premium:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Smooth page transitions */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter {
+  animation: page-enter 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Modern card with gradient border */
+.card-2026 {
+  position: relative;
+  background: white;
+  border-radius: 1rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-2026::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.3), rgba(0, 184, 255, 0.1));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.card-2026:hover::before {
+  opacity: 1;
+}
+
+.card-2026:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.05),
+    0 20px 40px -10px rgba(0, 102, 255, 0.2);
+}
+
+/* Aurora wave background */
+@keyframes aurora-wave {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  50% { transform: translateX(-50px) translateY(-30px); }
+}
+
+.aurora-wave {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+  animation: aurora-wave 15s ease-in-out infinite;
+}
+
+/* Magnetic hover effect */
+.magnetic-effect {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.magnetic-effect:hover {
+  transform: translate(var(--mx, 0), var(--my, 0)) scale(1.05);
+}
+
+/* Glass morphism premium */
+.glass-premium {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 8px 32px rgba(0, 102, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Text reveal animation */
+@keyframes text-reveal {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.text-reveal {
+  overflow: hidden;
+  display: inline-block;
+}
+
+.text-reveal span {
+  display: inline-block;
+  animation: text-reveal 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Modern progress bar */
+@keyframes progress-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.progress-2026 {
+  height: 4px;
+  background: linear-gradient(90deg, #0066ff, #00d4ff);
+  border-radius: 2px;
+  animation: progress-fill 2s ease-out;
+}
