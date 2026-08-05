@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getSession } from '@/lib/auth'
+import { revalidatePath } from 'next/cache'
 
 async function checkAuth(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
@@ -39,20 +40,37 @@ export async function POST(req: NextRequest) {
 
   if (action === 'create') {
     const item = await (db as any).galleryItem.create({ data })
+    // إبطال الكاش لعرض الصور الجديدة فوراً
+    revalidatePath('/gallery')
+    revalidatePath('/videos')
+    revalidatePath('/')
+    revalidatePath('/api/public')
     return NextResponse.json({ success: true, item })
   }
   if (action === 'update' && id) {
     const item = await (db as any).galleryItem.update({ where: { id }, data })
+    revalidatePath('/gallery')
+    revalidatePath('/videos')
+    revalidatePath('/')
+    revalidatePath('/api/public')
     return NextResponse.json({ success: true, item })
   }
   if (action === 'delete' && id) {
     await (db as any).galleryItem.delete({ where: { id } })
+    revalidatePath('/gallery')
+    revalidatePath('/videos')
+    revalidatePath('/')
+    revalidatePath('/api/public')
     return NextResponse.json({ success: true })
   }
   if (action === 'toggle' && id) {
     const item = await (db as any).galleryItem.findUnique({ where: { id } })
     if (!item) return NextResponse.json({ error: 'غير موجود' }, { status: 404 })
     const updated = await (db as any).galleryItem.update({ where: { id }, data: { active: !item.active } })
+    revalidatePath('/gallery')
+    revalidatePath('/videos')
+    revalidatePath('/')
+    revalidatePath('/api/public')
     return NextResponse.json({ success: true, item: updated })
   }
 
