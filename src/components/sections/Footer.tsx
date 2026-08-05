@@ -182,8 +182,8 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
           </button>
 
           <p className="text-slate-500 text-xs flex items-center gap-1">
-            {settings.footer_made_with || 'صُنع بإتقان في المملكة العربية السعودية'}
-            <span className="inline-block">🇸🇦</span>
+            {settings.footer_made_with || 'صُنع بإتقان في اليمن'}
+            <span className="inline-block">🇾🇪</span>
           </p>
         </div>
       </div>
