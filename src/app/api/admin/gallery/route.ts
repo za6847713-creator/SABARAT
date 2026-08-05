@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { getSession } from '@/lib/auth'
-import { revalidatePath } from 'next/cache'
 
 async function checkAuth(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
@@ -14,7 +13,7 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
 
   const { searchParams } = new URL(req.url)
-  const type = searchParams.get('type') // 'image' | 'video' | null (all)
+  const type = searchParams.get('type')
 
   const where: any = {}
   if (type) where.type = type
@@ -38,41 +37,29 @@ export async function POST(req: NextRequest) {
 
   const { action, id, data } = await req.json()
 
-  if (action === 'create') {
-    const item = await (db as any).galleryItem.create({ data })
-    // إبطال الكاش لعرض الصور الجديدة فوراً
-    revalidatePath('/gallery')
-    revalidatePath('/videos')
-    revalidatePath('/')
-    revalidatePath('/api/public')
-    return NextResponse.json({ success: true, item })
-  }
-  if (action === 'update' && id) {
-    const item = await (db as any).galleryItem.update({ where: { id }, data })
-    revalidatePath('/gallery')
-    revalidatePath('/videos')
-    revalidatePath('/')
-    revalidatePath('/api/public')
-    return NextResponse.json({ success: true, item })
-  }
-  if (action === 'delete' && id) {
-    await (db as any).galleryItem.delete({ where: { id } })
-    revalidatePath('/gallery')
-    revalidatePath('/videos')
-    revalidatePath('/')
-    revalidatePath('/api/public')
-    return NextResponse.json({ success: true })
-  }
-  if (action === 'toggle' && id) {
-    const item = await (db as any).galleryItem.findUnique({ where: { id } })
-    if (!item) return NextResponse.json({ error: 'غير موجود' }, { status: 404 })
-    const updated = await (db as any).galleryItem.update({ where: { id }, data: { active: !item.active } })
-    revalidatePath('/gallery')
-    revalidatePath('/videos')
-    revalidatePath('/')
-    revalidatePath('/api/public')
-    return NextResponse.json({ success: true, item: updated })
-  }
+  try {
+    if (action === 'create') {
+      const item = await (db as any).galleryItem.create({ data })
+      return NextResponse.json({ success: true, item })
+    }
+    if (action === 'update' && id) {
+      const item = await (db as any).galleryItem.update({ where: { id }, data })
+      return NextResponse.json({ success: true, item })
+    }
+    if (action === 'delete' && id) {
+      await (db as any).galleryItem.delete({ where: { id } })
+      return NextResponse.json({ success: true })
+    }
+    if (action === 'toggle' && id) {
+      const item = await (db as any).galleryItem.findUnique({ where: { id } })
+      if (!item) return NextResponse.json({ error: 'غير موجود' }, { status: 404 })
+      const updated = await (db as any).galleryItem.update({ where: { id }, data: { active: !item.active } })
+      return NextResponse.json({ success: true, item: updated })
+    }
 
-  return NextResponse.json({ error: 'إجراء غير معروف' }, { status: 400 })
+    return NextResponse.json({ error: 'إجراء غير معروف' }, { status: 400 })
+  } catch (e: any) {
+    console.error('[gallery] error:', e)
+    return NextResponse.json({ error: e?.message || 'فشلت العملية' }, { status: 500 })
+  }
 }

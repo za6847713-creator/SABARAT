@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { ArrowLeft, Sparkles, Mouse } from 'lucide-react'
 
 interface Particle {
@@ -22,11 +22,6 @@ export default function Hero({ settings }: { settings: Record<string, string> })
   const heroTitle = settings.hero_title || 'نصنع المحتوى الذي يصنع الفرق'
   const heroSubtitle = settings.hero_subtitle || 'وكالة متخصصة في صناعة المحتوى'
 
-  const { scrollYProgress } = useScroll()
-  const y = useTransform(scrollYProgress, [0, 0.3], [0, -100])
-  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0])
-  const scale = useTransform(scrollYProgress, [0, 0.3], [1, 0.9])
-
   useEffect(() => {
     const words = heroTitle.split(' ')
     let wordIndex = 0
@@ -42,7 +37,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
         setTimeout(() => setShowSubtitle(true), 300)
         setTimeout(() => setShowCta(true), 800)
       }
-    }, 200)
+    }, 150)
 
     return () => clearInterval(interval)
   }, [heroTitle])
@@ -63,7 +58,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
 
     const colors = ['#0066ff', '#00b8ff', '#00d4ff', '#2563eb']
     const particles: Particle[] = []
-    const particleCount = 100
+    const particleCount = 80
 
     for (let i = 0; i < particleCount; i++) {
       particles.push({
@@ -150,10 +145,8 @@ export default function Hero({ settings }: { settings: Record<string, string> })
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
       />
 
-      <motion.div
-        style={{ y, opacity, scale }}
-        className="relative z-10 text-center px-6 max-w-5xl mx-auto pt-20"
-      >
+      {/* Content - NO opacity/scale transforms that could hide text */}
+      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto pt-20">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -217,7 +210,7 @@ export default function Hero({ settings }: { settings: Record<string, string> })
           <Mouse className="w-5 h-5 text-blue-400 animate-bounce" />
           <span className="text-xs text-slate-400">مرر للأسفل</span>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   )
 }
