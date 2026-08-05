@@ -1,8 +1,5 @@
 import sharp from 'sharp'
 import { writeFile, unlink } from 'fs/promises'
-import { createWriteStream } from 'fs'
-import { pipeline } from 'stream/promises'
-import { Readable } from 'stream'
 import path from 'path'
 import { randomUUID } from 'crypto'
 import { existsSync } from 'fs'
@@ -73,8 +70,7 @@ export async function processImage(
 }
 
 /**
- * معالجة الفيديو: streaming للحفاظ على الذاكرة
- * uploadDir should be the specific subdirectory (e.g., .../uploads/videos)
+ * معالجة الفيديو: كتابة مباشرة عبر Buffer (مبسط ومستقر)
  */
 export async function processVideo(
   file: File,
@@ -84,22 +80,9 @@ export async function processVideo(
   const filename = `${randomUUID()}.${ext}`
   const filepath = path.join(uploadDir, filename)
 
-  // streaming لكتابة الفيديو مباشرة للقرص
-  const readable = Readable.fromWeb(file.stream() as any)
-  const writable = createWriteStream(filepath)
-
-  let bytesWritten = 0
-  readable.on('data', (chunk) => { bytesWritten += chunk.length })
-
-  try {
-    await pipeline(readable, writable)
-  } catch (err) {
-    // تنظيف الملف الجزئي
-    if (existsSync(filepath)) {
-      await unlink(filepath).catch(() => {})
-    }
-    throw err
-  }
+  // قراءة الملف كـ Buffer وكتابته مباشرة (طريقة مستقرة)
+  const buffer = Buffer.from(await file.arrayBuffer())
+  await writeFile(filepath, buffer)
 
   // استخراج المسار النسبي من public/
   const publicPath = path.join(process.cwd(), 'public')
@@ -108,7 +91,7 @@ export async function processVideo(
   return {
     url: relativeUrl,
     thumbnail: null,
-    fileSize: bytesWritten,
+    fileSize: buffer.length,
   }
 }
 
