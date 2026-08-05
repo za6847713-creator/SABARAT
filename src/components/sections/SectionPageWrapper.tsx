@@ -27,13 +27,22 @@ export default function SectionPageWrapper({ children, title, badge }: SectionPa
 
   if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-white">
-        <div className="text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center animate-pulse">
-            <span className="text-white font-black text-2xl">س</span>
+      <div className="min-h-screen flex items-center justify-center bg-white relative overflow-hidden">
+        <div className="absolute inset-0 mesh-premium opacity-50" />
+        <div className="absolute inset-0 aurora-bg opacity-5" />
+        <div className="text-center relative z-10">
+          <div className="relative w-20 h-20 mx-auto mb-6">
+            <div className="absolute inset-0 rounded-2xl gradient-bg-modern blur-xl opacity-50 animate-pulse" />
+            <div className="relative w-20 h-20 rounded-2xl gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 animate-glow">
+              <span className="text-white font-black text-3xl">س</span>
+            </div>
           </div>
-          <div className="w-8 h-8 mx-auto border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
-          <p className="mt-4 text-slate-600">جاري التحميل...</p>
+          <h1 className="text-3xl font-black gradient-text mb-2">سبرت</h1>
+          <p className="text-sm text-slate-500 mb-6">وكالة سبرت للتسويق الرقمي</p>
+          <div className="w-48 h-1 bg-slate-200 rounded-full overflow-hidden mx-auto">
+            <div className="h-full gradient-bg-modern rounded-full progress-2026" />
+          </div>
+          <p className="mt-4 text-slate-400 text-sm">جاري التحميل...</p>
         </div>
       </div>
     )

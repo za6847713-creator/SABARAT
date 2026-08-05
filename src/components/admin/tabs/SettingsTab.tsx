@@ -415,14 +415,15 @@ export default function SettingsTab({ user }: { user: { username: string; role: 
   )
 }
 
-function Field({ label, value, onChange, textarea, ltr }: { label: string; value: string; onChange: (v: string) => void; textarea?: boolean; ltr?: boolean }) {
+function Field({ label, value, onChange, textarea, ltr, placeholder }: { label: string; value: string | null | undefined; onChange: (v: string) => void; textarea?: boolean; ltr?: boolean; placeholder?: string }) {
+  const safeValue = value || ''
   return (
     <div>
       <label className="block text-xs font-medium mb-1">{label}</label>
       {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} dir={ltr ? 'ltr' : 'rtl'} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 resize-none text-sm" />
+        <textarea value={safeValue} onChange={(e) => onChange(e.target.value)} rows={3} dir={ltr ? 'ltr' : 'rtl'} placeholder={placeholder} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 resize-none text-sm" />
       ) : (
-        <input value={value} onChange={(e) => onChange(e.target.value)} dir={ltr ? 'ltr' : 'rtl'} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
+        <input value={safeValue} onChange={(e) => onChange(e.target.value)} dir={ltr ? 'ltr' : 'rtl'} placeholder={placeholder} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
       )}
     </div>
   )

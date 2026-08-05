@@ -284,14 +284,15 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   )
 }
 
-function Field({ label, value, onChange, placeholder, textarea, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; rows?: number }) {
+function Field({ label, value, onChange, placeholder, textarea, rows = 3 }: { label: string; value: string | null | undefined; onChange: (v: string) => void; placeholder?: string; textarea?: boolean; rows?: number }) {
+  const safeValue = value || ''
   return (
     <div>
       <label className="block text-xs font-medium mb-1">{label}</label>
       {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={rows} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm resize-none" />
+        <textarea value={safeValue} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={rows} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm resize-none" />
       ) : (
-        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
+        <input value={safeValue} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500 text-sm" />
       )}
     </div>
   )
