@@ -70,7 +70,7 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
       <div className="container mx-auto px-6 relative">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-2">
               {settings.logo_image ? (
                 <img src={settings.logo_image} alt={settings.logo_text || 'Logo'} className="w-10 h-10 object-contain rounded-lg" />
               ) : (
@@ -85,6 +85,10 @@ export default function Footer({ settings, onOpenAdmin }: FooterProps) {
               )}
               <span className="text-2xl font-black">{settings.logo_text || 'سبرت'}</span>
             </div>
+            {/* Logo subtitle (النص تحت الشعار) */}
+            {settings.logo_subtitle && (
+              <p className="text-blue-300 text-sm mb-4 font-medium">{settings.logo_subtitle}</p>
+            )}
             <p className="text-slate-400 leading-relaxed mb-4">
               {settings.footer_about || 'وكالة متخصصة في صناعة المحتوى والتسويق الرقمي'}
             </p>

@@ -172,6 +172,19 @@ export default function LogoTab({ user }: { user: { username: string; role: stri
           <p className="text-xs text-slate-500 mt-1">إذا رفعت صورة شعار، يفضل ترك هذا النص كما هو أو حذفه</p>
         </div>
 
+        {/* === LOGO SUBTITLE (النص تحت الشعار) === */}
+        <div>
+          <label className="block text-sm font-medium mb-2">📋 النص تحت الشعار (يظهر تحت الشعار في كل مكان)</label>
+          <input
+            type="text"
+            value={settings.logo_subtitle || ''}
+            onChange={(e) => update('logo_subtitle', e.target.value)}
+            placeholder="وكالة سبرت للتسويق الرقمي"
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 outline-none focus:border-blue-500"
+          />
+          <p className="text-xs text-slate-500 mt-1">هذا النص يظهر تحت الشعار في: الهيدر، الفوتر، شاشة الدخول</p>
+        </div>
+
         {/* === LOGO BACKGROUND COLOR === */}
         <div>
           <label className="block text-sm font-medium mb-2">🎨 لون خلفية أيقونة الشعار (إذا لم ترفع صورة)</label>

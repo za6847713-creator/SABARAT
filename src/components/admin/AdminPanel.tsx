@@ -83,6 +83,7 @@ export default function AdminPanel({ isOpen, onClose, settings = {} }: AdminPane
   // Settings-based values for login screen
   const logoImage = settings.logo_image
   const logoText = settings.logo_text || 'سبرت'
+  const logoSubtitle = settings.logo_subtitle || 'وكالة سبرت للتسويق الرقمي'
   const logoBgColor = settings.logo_bg_color || '#0066ff'
   const loginTitle = settings.login_title || 'منطقة محمية'
   const loginSubtitle = settings.login_subtitle || 'أدخل الرمز للمتابعة'
@@ -185,9 +186,15 @@ export default function AdminPanel({ isOpen, onClose, settings = {} }: AdminPane
                           </span>
                         </div>
                       )}
-                      {/* Title and subtitle - uses settings */}
-                      <h3 className="text-xl font-bold text-slate-900">{loginTitle}</h3>
-                      <p className="text-slate-500 mt-1 text-sm">{loginSubtitle}</p>
+                      {/* Logo text */}
+                      <h3 className="text-xl font-bold text-slate-900">{logoText}</h3>
+                      {/* Logo subtitle (النص تحت الشعار) */}
+                      {logoSubtitle && (
+                        <p className="text-blue-600 text-sm mb-2 font-medium">{logoSubtitle}</p>
+                      )}
+                      {/* Login title and subtitle - uses settings */}
+                      <p className="text-slate-900 font-bold mt-3">{loginTitle}</p>
+                      <p className="text-slate-500 text-sm">{loginSubtitle}</p>
                     </div>
 
                     <div>
