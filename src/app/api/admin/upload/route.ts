@@ -23,14 +23,27 @@ const ALLOWED = {
 
 async function checkAuth(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
-  return getSession(token || '')
+  console.log('[upload] checkAuth: token from cookie:', token ? `${token.substring(0, 8)}...` : 'NONE')
+  if (!token) {
+    console.log('[upload] checkAuth: no admin_token cookie found')
+    console.log('[upload] all cookies:', req.cookies.getAll().map(c => c.name))
+    return null
+  }
+  const session = getSession(token)
+  console.log('[upload] checkAuth: session result:', session ? `${session.username} (${session.role})` : 'NULL')
+  return session
 }
 
 export async function POST(req: NextRequest) {
+  console.log('[upload] POST request received')
+  console.log('[upload] Content-Type:', req.headers.get('content-type'))
+
   const session = await checkAuth(req)
   if (!session) {
+    console.log('[upload] AUTH FAILED - returning 401')
     return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
   }
+  console.log('[upload] AUTH OK for', session.username)
 
   // قراءة FormData
   let formData: FormData

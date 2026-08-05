@@ -18,21 +18,47 @@ export interface AdminSession {
 }
 
 // === Sessions ===
-const sessions = new Map<string, AdminSession>()
+// IMPORTANT: Use globalThis to persist sessions across hot reloads in dev mode
+// Without this, each API route gets a different Map instance and sessions are lost
+const globalForSessions = globalThis as unknown as {
+  __adminSessions: Map<string, AdminSession> | undefined
+  __adminAttempts: Map<string, AttemptRecord> | undefined
+}
+
+// Initialize or reuse the sessions Map
+if (!globalForSessions.__adminSessions) {
+  globalForSessions.__adminSessions = new Map<string, AdminSession>()
+}
+if (!globalForSessions.__adminAttempts) {
+  globalForSessions.__adminAttempts = new Map<string, AttemptRecord>()
+}
+
+const sessions = globalForSessions.__adminSessions
+const attemptCache = globalForSessions.__adminAttempts
 
 export function createSession(username: string, role: AdminRole): string {
   const token = crypto.randomBytes(32).toString('hex')
   sessions.set(token, { username, role, loginAt: Date.now() })
+  console.log(`[auth] Session created for ${username}, total sessions: ${sessions.size}`)
   return token
 }
 
 export function getSession(token: string): AdminSession | null {
-  const session = sessions.get(token)
-  if (!session) return null
-  if (Date.now() - session.loginAt > 24 * 60 * 60 * 1000) {
-    sessions.delete(token)
+  if (!token) {
+    console.log('[auth] getSession: no token provided')
     return null
   }
+  const session = sessions.get(token)
+  if (!session) {
+    console.log(`[auth] getSession: token not found in ${sessions.size} sessions`)
+    return null
+  }
+  if (Date.now() - session.loginAt > 24 * 60 * 60 * 1000) {
+    sessions.delete(token)
+    console.log('[auth] getSession: session expired')
+    return null
+  }
+  console.log(`[auth] getSession: valid session for ${session.username}`)
   return session
 }
 
@@ -46,8 +72,6 @@ interface AttemptRecord {
   firstAttempt: number
   lockedUntil: number
 }
-
-const attemptCache = new Map<string, AttemptRecord>()
 
 const MAX_ATTEMPTS = 5
 const WINDOW_MS = 10 * 60 * 1000 // 10 minutes window
