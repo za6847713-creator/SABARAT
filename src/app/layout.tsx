@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   keywords: ["سبرت", "صناعة محتوى", "تسويق رقمي", "سوشيال ميديا", "إعلانات ممولة", "تصميم مواقع", "تسويق مؤثرين"],
   authors: [{ name: "Spert" }],
   icons: {
-    icon: "/favicon.ico",
+    icon: "/favicon.svg",
   },
   openGraph: {
     title: "سبرت | صناعة المحتوى والتسويق الرقمي",
