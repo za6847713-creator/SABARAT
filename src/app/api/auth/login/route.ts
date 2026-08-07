@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
   const ip = getClientIP(req)
 
   // === Rate limiting ===
-  const limit = checkRateLimit(ip)
+  const limit = await checkRateLimit(ip)
   if (!limit.allowed) {
     const minutesLeft = Math.ceil((limit.lockedUntil! - Date.now()) / 60000)
     return NextResponse.json(
@@ -69,23 +69,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!user || !verifyPassword(password, user.password)) {
-      // Log failed attempt
-      const result = recordFailedAttempt(ip)
-      // db.loginAttempt may not be available if Prisma client wasn't regenerated
-      try {
-        if (db.loginAttempt) {
-          await db.loginAttempt.create({
-            data: {
-              ip,
-              success: false,
-              code: password.substring(0, 4),
-            },
-          })
-        }
-      } catch (e) {
-        // Ignore logging errors - rate limiting still works in-memory
-      }
-
+      const result = await recordFailedAttempt(ip)
       if (result.locked) {
         return NextResponse.json(
           { error: 'تم قفل الوصول لمدة 30 دقيقة بسبب محاولات خاطئة متكررة.' },
@@ -93,7 +77,7 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      const remaining = 5 - (getAttemptCount(ip) || 0)
+      const remaining = 5 - (await getAttemptCount(ip) || 0)
       return NextResponse.json(
         { error: `رمز خاطئ. محاولات متبقية: ${remaining}` },
         { status: 401 }
@@ -101,18 +85,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Success - clear attempts
-    clearAttempts(ip)
-    try {
-      if (db.loginAttempt) {
-        await db.loginAttempt.create({
-          data: { ip, success: true, code: null },
-        })
-      }
-    } catch (e) {
-      // Ignore logging errors
-    }
+    await clearAttempts(ip)
 
-    const token = createSession(user.username, user.role as 'super' | 'user' | 'commenter')
+    const token = await createSession(user.username, user.role as 'super' | 'user' | 'commenter')
 
     const res = NextResponse.json({
       success: true,
@@ -121,7 +96,7 @@ export async function POST(req: NextRequest) {
     })
     res.cookies.set('admin_token', token, {
       httpOnly: true,
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 24 * 60 * 60,
       path: '/',

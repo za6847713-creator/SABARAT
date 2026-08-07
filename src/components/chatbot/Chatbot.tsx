@@ -33,12 +33,14 @@ export default function Chatbot({ settings = {} }: ChatbotProps) {
 
   // Update welcome message when settings load
   useEffect(() => {
+   // eslint-disable-next-line react-hooks/set-state-in-effect
     if (settings?.chatbot_welcome) {
       setMessages([{ role: 'bot', content: settings.chatbot_welcome, timestamp: Date.now() }])
     }
   }, [settings?.chatbot_welcome])
 
   useEffect(() => {
+   // eslint-disable-next-line react-hooks/set-state-in-effect
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 

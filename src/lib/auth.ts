@@ -1,4 +1,5 @@
 import crypto from 'crypto'
+import { db } from '@/lib/db'
 
 // === Password hashing ===
 export function hashPassword(password: string): string {
@@ -17,65 +18,63 @@ export interface AdminSession {
   loginAt: number
 }
 
-// === Sessions ===
-// IMPORTANT: Use globalThis to persist sessions across hot reloads in dev mode
-// Without this, each API route gets a different Map instance and sessions are lost
-const globalForSessions = globalThis as unknown as {
-  __adminSessions: Map<string, AdminSession> | undefined
-  __adminAttempts: Map<string, AttemptRecord> | undefined
-}
-
-// Initialize or reuse the sessions Map
-if (!globalForSessions.__adminSessions) {
-  globalForSessions.__adminSessions = new Map<string, AdminSession>()
-}
-if (!globalForSessions.__adminAttempts) {
-  globalForSessions.__adminAttempts = new Map<string, AttemptRecord>()
-}
-
-const sessions = globalForSessions.__adminSessions
-const attemptCache = globalForSessions.__adminAttempts
-
-export function createSession(username: string, role: AdminRole): string {
+// === Database-backed Sessions (works on Vercel serverless) ===
+export async function createSession(username: string, role: AdminRole): Promise<string> {
   const token = crypto.randomBytes(32).toString('hex')
-  sessions.set(token, { username, role, loginAt: Date.now() })
-  console.log(`[auth] Session created for ${username}, total sessions: ${sessions.size}`)
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+
+  // Store in Setting table as key-value (simple, no schema change needed)
+  await db.setting.upsert({
+    where: { key: `session_${token}` },
+    update: { value: JSON.stringify({ username, role, loginAt: Date.now(), expiresAt: expiresAt.toISOString() }) },
+    create: { key: `session_${token}`, value: JSON.stringify({ username, role, loginAt: Date.now(), expiresAt: expiresAt.toISOString() }) },
+  })
+
+  console.log(`[auth] Session created for ${username}`)
   return token
 }
 
-export function getSession(token: string): AdminSession | null {
+export async function getSession(token: string): Promise<AdminSession | null> {
   if (!token) {
     console.log('[auth] getSession: no token provided')
     return null
   }
-  const session = sessions.get(token)
-  if (!session) {
-    console.log(`[auth] getSession: token not found in ${sessions.size} sessions`)
+
+  try {
+    const record = await db.setting.findUnique({
+      where: { key: `session_${token}` },
+    })
+
+    if (!record) {
+      console.log('[auth] getSession: token not found in DB')
+      return null
+    }
+
+    const data = JSON.parse(record.value)
+    if (new Date(data.expiresAt) < new Date()) {
+      await db.setting.delete({ where: { key: `session_${token}` } }).catch(() => {})
+      console.log('[auth] getSession: session expired')
+      return null
+    }
+
+    console.log(`[auth] getSession: valid session for ${data.username}`)
+    return { username: data.username, role: data.role, loginAt: data.loginAt }
+  } catch (e) {
+    console.error('[auth] getSession error:', e)
     return null
   }
-  if (Date.now() - session.loginAt > 24 * 60 * 60 * 1000) {
-    sessions.delete(token)
-    console.log('[auth] getSession: session expired')
-    return null
-  }
-  console.log(`[auth] getSession: valid session for ${session.username}`)
-  return session
 }
 
-export function destroySession(token: string): void {
-  sessions.delete(token)
+export async function destroySession(token: string): Promise<void> {
+  try {
+    await db.setting.delete({ where: { key: `session_${token}` } })
+  } catch {}
 }
 
-// === Login attempts in-memory cache (fast rate limiting) ===
-interface AttemptRecord {
-  count: number
-  firstAttempt: number
-  lockedUntil: number
-}
-
+// === Login attempts (rate limiting using DB) ===
 const MAX_ATTEMPTS = 5
-const WINDOW_MS = 10 * 60 * 1000 // 10 minutes window
-const LOCK_TIME = 30 * 60 * 1000 // 30 minutes lockout
+const WINDOW_MS = 10 * 60 * 1000 // 10 minutes
+const LOCK_TIME = 30 * 60 * 1000 // 30 minutes
 
 export function getClientIP(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for')
@@ -85,56 +84,73 @@ export function getClientIP(req: Request): string {
   return 'unknown'
 }
 
-export function checkRateLimit(ip: string): { allowed: boolean; remaining: number; lockedUntil?: number } {
-  const now = Date.now()
-  const record = attemptCache.get(ip)
+export async function checkRateLimit(ip: string): Promise<{ allowed: boolean; remaining: number; lockedUntil?: number }> {
+  try {
+    const record = await db.setting.findUnique({ where: { key: `attempts_${ip}` } })
+    if (!record) return { allowed: true, remaining: MAX_ATTEMPTS }
 
-  if (!record) {
-    return { allowed: true, remaining: MAX_ATTEMPTS }
-  }
-
-  // Check if locked
-  if (record.lockedUntil > now) {
-    return { allowed: false, remaining: 0, lockedUntil: record.lockedUntil }
-  }
-
-  // Reset if window passed
-  if (now - record.firstAttempt > WINDOW_MS) {
-    attemptCache.delete(ip)
-    return { allowed: true, remaining: MAX_ATTEMPTS }
-  }
-
-  return { allowed: true, remaining: MAX_ATTEMPTS - record.count }
-}
-
-export function recordFailedAttempt(ip: string): { locked: boolean; lockedUntil?: number } {
-  const now = Date.now()
-  let record = attemptCache.get(ip)
-
-  if (!record || now - record.firstAttempt > WINDOW_MS) {
-    record = { count: 1, firstAttempt: now, lockedUntil: 0 }
-  } else {
-    record.count += 1
-    if (record.count >= MAX_ATTEMPTS) {
-      record.lockedUntil = now + LOCK_TIME
-      attemptCache.set(ip, record)
-      return { locked: true, lockedUntil: record.lockedUntil }
+    const data = JSON.parse(record.value)
+    if (data.lockedUntil > Date.now()) {
+      return { allowed: false, remaining: 0, lockedUntil: data.lockedUntil }
     }
+    if (Date.now() - data.firstAttempt > WINDOW_MS) {
+      await db.setting.delete({ where: { key: `attempts_${ip}` } }).catch(() => {})
+      return { allowed: true, remaining: MAX_ATTEMPTS }
+    }
+    return { allowed: true, remaining: MAX_ATTEMPTS - data.count }
+  } catch {
+    return { allowed: true, remaining: MAX_ATTEMPTS }
   }
-
-  attemptCache.set(ip, record)
-  return { locked: false }
 }
 
-export function clearAttempts(ip: string): void {
-  attemptCache.delete(ip)
+export async function recordFailedAttempt(ip: string): Promise<{ locked: boolean; lockedUntil?: number }> {
+  try {
+    const record = await db.setting.findUnique({ where: { key: `attempts_${ip}` } })
+    let data: any
+
+    if (!record || Date.now() - JSON.parse(record.value).firstAttempt > WINDOW_MS) {
+      data = { count: 1, firstAttempt: Date.now(), lockedUntil: 0 }
+    } else {
+      data = JSON.parse(record.value)
+      data.count += 1
+      if (data.count >= MAX_ATTEMPTS) {
+        data.lockedUntil = Date.now() + LOCK_TIME
+        await db.setting.upsert({
+          where: { key: `attempts_${ip}` },
+          update: { value: JSON.stringify(data) },
+          create: { key: `attempts_${ip}`, value: JSON.stringify(data) },
+        })
+        return { locked: true, lockedUntil: data.lockedUntil }
+      }
+    }
+
+    await db.setting.upsert({
+      where: { key: `attempts_${ip}` },
+      update: { value: JSON.stringify(data) },
+      create: { key: `attempts_${ip}`, value: JSON.stringify(data) },
+    })
+    return { locked: false }
+  } catch {
+    return { locked: false }
+  }
 }
 
-export function getAttemptCount(ip: string): number {
-  const record = attemptCache.get(ip)
-  if (!record) return 0
-  if (Date.now() - record.firstAttempt > WINDOW_MS) return 0
-  return record.count
+export async function clearAttempts(ip: string): Promise<void> {
+  try {
+    await db.setting.delete({ where: { key: `attempts_${ip}` } })
+  } catch {}
+}
+
+export async function getAttemptCount(ip: string): Promise<number> {
+  try {
+    const record = await db.setting.findUnique({ where: { key: `attempts_${ip}` } })
+    if (!record) return 0
+    const data = JSON.parse(record.value)
+    if (Date.now() - data.firstAttempt > WINDOW_MS) return 0
+    return data.count
+  } catch {
+    return 0
+  }
 }
 
 // === Default credentials ===

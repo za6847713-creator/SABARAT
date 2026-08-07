@@ -18,14 +18,6 @@ export default function AdminPanel({ isOpen, onClose, settings = {} }: AdminPane
   const [error, setError] = useState('')
   const [user, setUser] = useState<{ username: string; role: string } | null>(null)
 
-  useEffect(() => {
-    if (isOpen) {
-      setCode('')
-      setError('')
-      checkSession()
-    }
-  }, [isOpen])
-
   const checkSession = async () => {
     try {
       const res = await fetch('/api/auth/session')
@@ -36,6 +28,15 @@ export default function AdminPanel({ isOpen, onClose, settings = {} }: AdminPane
       }
     } catch {}
   }
+
+  useEffect(() => {
+   // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (isOpen) {
+      setCode('')
+      setError('')
+      checkSession()
+    }
+  }, [isOpen])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()

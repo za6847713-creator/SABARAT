@@ -39,10 +39,6 @@ export default function BackgroundsTab({ user }: { user: { username: string; rol
   const [error, setError] = useState('')
   const [status, setStatus] = useState<string>('')
 
-  useEffect(() => {
-    loadBackgrounds()
-  }, [])
-
   const loadBackgrounds = async () => {
     try {
       const res = await fetch('/api/admin/backgrounds')
@@ -65,6 +61,10 @@ export default function BackgroundsTab({ user }: { user: { username: string; rol
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    loadBackgrounds()
+  }, [])
 
   // Get current section's background, with defaults
   const getCurrent = () => {
