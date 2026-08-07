@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.svg",
   },
+  verification: {
+    google: "w44048OMyFyiqpyeT40FrZ5kU86t2UTUlmTkSU-RE4E",
+  },
   openGraph: {
     title: "سبرت | صناعة المحتوى والتسويق الرقمي",
     description: "نصنع المحتوى الذي يصنع الفرق",
