@@ -17,16 +17,28 @@ import AdminPanel from '@/components/admin/AdminPanel'
 
 export default function Home() {
   const [data, setData] = useState<any>(null)
+  const [preloaderSettings, setPreloaderSettings] = useState<Record<string, string> | null>(null)
   const [adminOpen, setAdminOpen] = useState(false)
 
+  // Fetch settings immediately for the preloader
   useEffect(() => {
     fetch('/api/public')
       .then(r => r.json())
-      .then(d => setData(d))
+      .then(d => {
+        setData(d)
+        setPreloaderSettings(d.settings || {})
+      })
       .catch(e => console.error('Failed to load data:', e))
   }, [])
 
   if (!data) {
+    // Use preloader settings if available, otherwise default
+    const settings = preloaderSettings || {}
+    const logoImage = settings.logo_image
+    const logoText = settings.logo_text || 'سبرت'
+    const logoSubtitle = settings.logo_subtitle || 'وكالة سبرت للتسويق الرقمي'
+    const logoBgColor = settings.logo_bg_color || '#0066ff'
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-white relative overflow-hidden">
         {/* Animated background */}
@@ -34,17 +46,21 @@ export default function Home() {
         <div className="absolute inset-0 aurora-bg opacity-5" />
 
         <div className="text-center relative z-10">
-          {/* Animated logo with glow */}
+          {/* Animated logo with glow - uses settings */}
           <div className="relative w-20 h-20 mx-auto mb-6">
-            <div className="absolute inset-0 rounded-2xl gradient-bg-modern blur-xl opacity-50 animate-pulse" />
-            <div className="relative w-20 h-20 rounded-2xl gradient-bg-modern flex items-center justify-center shadow-2xl shadow-blue-500/40 animate-glow">
-              <span className="text-white font-black text-3xl">س</span>
-            </div>
+            <div className="absolute inset-0 rounded-2xl blur-xl opacity-50 animate-pulse" style={{ background: `linear-gradient(135deg, ${logoBgColor}, ${logoBgColor}cc)` }} />
+            {logoImage ? (
+              <img src={logoImage} alt={logoText} className="relative w-20 h-20 object-contain rounded-2xl shadow-2xl" />
+            ) : (
+              <div className="relative w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl shadow-blue-500/40 animate-glow" style={{ background: `linear-gradient(135deg, ${logoBgColor}, ${logoBgColor}cc)` }}>
+                <span className="text-white font-black text-3xl">{logoText.charAt(0)}</span>
+              </div>
+            )}
           </div>
 
           {/* Brand name */}
-          <h1 className="text-3xl font-black gradient-text mb-2">سبرت</h1>
-          <p className="text-sm text-slate-500 mb-6">وكالة سبرت للتسويق الرقمي</p>
+          <h1 className="text-3xl font-black gradient-text mb-2">{logoText}</h1>
+          {logoSubtitle && <p className="text-sm text-slate-500 mb-6">{logoSubtitle}</p>}
 
           {/* Modern loading bar */}
           <div className="w-48 h-1 bg-slate-200 rounded-full overflow-hidden mx-auto">
