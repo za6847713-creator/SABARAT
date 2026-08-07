@@ -4,7 +4,7 @@ import { getSession, hashPassword } from '@/lib/auth'
 
 export async function POST(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
-  const session = await getSession(token || '')
+  const session = getSession(token || '')
   if (!session) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
 
   // ONLY super admin can change the regular admin code

@@ -10,8 +10,7 @@ import {
 export async function POST(req: NextRequest) {
   const ip = getClientIP(req)
 
-  // === Rate limiting ===
-  const limit = await checkRateLimit(ip)
+  const limit = checkRateLimit(ip)
   if (!limit.allowed) {
     const minutesLeft = Math.ceil((limit.lockedUntil! - Date.now()) / 60000)
     return NextResponse.json(
@@ -29,10 +28,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'الرمز مطلوب' }, { status: 400 })
     }
 
-    // Try to find a user by username first
     let user = username ? await db.adminUser.findUnique({ where: { username } }) : null
 
-    // If no user found, try matching the password against any user
     if (!user) {
       const allUsers = await db.adminUser.findMany()
       for (const u of allUsers) {
@@ -43,7 +40,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Fallback to default credentials
     if (!user) {
       if (password === DEFAULT_SUPER.password) {
         user = await db.adminUser.upsert({
@@ -69,25 +65,22 @@ export async function POST(req: NextRequest) {
     }
 
     if (!user || !verifyPassword(password, user.password)) {
-      const result = await recordFailedAttempt(ip)
+      const result = recordFailedAttempt(ip)
       if (result.locked) {
         return NextResponse.json(
-          { error: 'تم قفل الوصول لمدة 30 دقيقة بسبب محاولات خاطئة متكررة.' },
+          { error: 'تم قفل الوصول لمدة 30 دقيقة.' },
           { status: 429 }
         )
       }
-
-      const remaining = 5 - (await getAttemptCount(ip) || 0)
+      const remaining = 5 - (getAttemptCount(ip) || 0)
       return NextResponse.json(
         { error: `رمز خاطئ. محاولات متبقية: ${remaining}` },
         { status: 401 }
       )
     }
 
-    // Success - clear attempts
     await clearAttempts(ip)
-
-    const token = await createSession(user.username, user.role as 'super' | 'user' | 'commenter')
+    const token = createSession(user.username, user.role as 'super' | 'user' | 'commenter')
 
     const res = NextResponse.json({
       success: true,
@@ -96,7 +89,7 @@ export async function POST(req: NextRequest) {
     })
     res.cookies.set('admin_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: false,
       sameSite: 'lax',
       maxAge: 24 * 60 * 60,
       path: '/',

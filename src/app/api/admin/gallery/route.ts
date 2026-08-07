@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth'
 
 async function checkAuth(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
-  return await getSession(token || '')
+  return getSession(token || '')
 }
 
 // GET - list gallery items (optionally filter by type: image | video)

@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth'
 
 async function checkAuth(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
-  return await getSession(token || '')
+  return getSession(token || '')
 }
 
 // GET - list all AI responses (with pagination for performance)

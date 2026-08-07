@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth'
 
 export async function GET(req: NextRequest) {
   const token = req.cookies.get('admin_token')?.value
-  const session = await getSession(token || '')
+  const session = getSession(token || '')
   if (!session) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
 
   const [totalMessages, newMessages, followUpMessages, closedMessages, services, leads] = await Promise.all([

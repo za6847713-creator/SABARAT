@@ -5,7 +5,7 @@ import { getSession, verifyPassword, hashPassword } from '@/lib/auth'
 export async function POST(req: NextRequest) {
   try {
     const token = req.cookies.get('admin_token')?.value
-    const session = await getSession(token || '')
+    const session = getSession(token || '')
     if (!session) return NextResponse.json({ error: 'غير مصرح' }, { status: 401 })
 
     const { currentPassword, newPassword } = await req.json()
