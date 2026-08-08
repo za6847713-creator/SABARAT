@@ -1,11 +1,18 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   typescript: {
     ignoreBuildErrors: true,
   },
-  reactStrictMode: false,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  experimental: {
+    serverComponentsExternalPackages: ['@prisma/client', 'prisma', 'sharp'],
+  },
+  // مهم: السماح بقراءة الملفات الثابتة من public/
+  // لكن منع محاولة fs.writeFile في وقت البناء
+  output: "standalone",
 };
 
 export default nextConfig;

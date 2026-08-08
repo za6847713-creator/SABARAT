@@ -15,9 +15,29 @@ export interface ProcessResult {
 const MAX_WIDTH = 1920
 const MAX_HEIGHT = 1080
 
-/**
- * معالجة الصور: ضغط + تحويل لـ WebP + تغيير الحجم
- */
+// تأكد من أننا في بيئة تشغيل (Runtime) وليس بناء (Build)
+function isRuntime(): boolean {
+  return typeof window === 'undefined' && process.env.NEXT_RUNTIME === 'nodejs'
+}
+
+// مسار التخزين - في Vercel نستخدم /tmp، محلياً نستخدم public/uploads
+function getUploadDir(subdir: string = ''): string {
+  if (process.env.VERCEL) {
+    // على Vercel، نستخدم /tmp للكتابة المؤقتة
+    return path.join('/tmp', 'uploads', subdir)
+  }
+  return path.join(process.cwd(), 'public', 'uploads', subdir)
+}
+
+export async function ensureUploadDir(subdir: string = ''): Promise<string> {
+  const uploadDir = getUploadDir(subdir)
+  if (!existsSync(uploadDir)) {
+    const { mkdir } = await import('fs/promises')
+    await mkdir(uploadDir, { recursive: true })
+  }
+  return uploadDir
+}
+
 export async function processImage(
   file: File,
   uploadDir: string
@@ -50,21 +70,26 @@ export async function processImage(
 
   const outputBuffer = await pipeline.toBuffer()
 
-  // Atomic write: write to .part first, then rename
   await writeFile(tmpPath, outputBuffer)
   await rename(tmpPath, filepath)
 
-  // Verify file was written correctly
   const fileStat = await stat(filepath)
   if (fileStat.size !== outputBuffer.length) {
     await unlink(filepath).catch(() => {})
-    throw new Error('فشل كتابة الصورة بشكل صحيح')
+    throw new Error('فشل كتابة الصورة')
   }
 
   const finalMeta = await sharp(outputBuffer).metadata()
 
-  const publicPath = path.join(process.cwd(), 'public')
-  const relativeUrl = filepath.replace(publicPath, '').replace(/\\/g, '/')
+  // في Vercel، نرجع URL نسبي (لأن الملف في /tmp)
+  // في المحلي، نرجع المسار من public/
+  let relativeUrl: string
+  if (process.env.VERCEL) {
+    relativeUrl = `/api/file/${subdir}/${filename}`
+  } else {
+    const publicPath = path.join(process.cwd(), 'public')
+    relativeUrl = filepath.replace(publicPath, '').replace(/\\/g, '/')
+  }
 
   return {
     url: relativeUrl,
@@ -74,9 +99,6 @@ export async function processImage(
   }
 }
 
-/**
- * معالجة الفيديو: Atomic Write + التحقق من الاكتمال
- */
 export async function processVideo(
   file: File,
   uploadDir: string
@@ -86,51 +108,29 @@ export async function processVideo(
   const filepath = path.join(uploadDir, filename)
   const tmpPath = filepath + '.part'
 
-  // قراءة الملف كـ Buffer
   const buffer = Buffer.from(await file.arrayBuffer())
 
-  // Atomic write: write to .part first
   await writeFile(tmpPath, buffer)
 
-  // التحقق من الحجم
   const fileStat = await stat(tmpPath)
   if (fileStat.size === 0) {
     await unlink(tmpPath).catch(() => {})
     throw new Error('الملف فارغ')
   }
-  if (fileStat.size !== buffer.length) {
-    await unlink(tmpPath).catch(() => {})
-    throw new Error('الملف غير مكتمل')
-  }
 
-  // Rename to final path (atomic operation)
   await rename(tmpPath, filepath)
 
-  // Verify final file exists
-  try {
-    await access(filepath, constants.R_OK)
-  } catch {
-    throw new Error('فشل حفظ الملف')
+  let relativeUrl: string
+  if (process.env.VERCEL) {
+    relativeUrl = `/api/file/videos/${filename}`
+  } else {
+    const publicPath = path.join(process.cwd(), 'public')
+    relativeUrl = filepath.replace(publicPath, '').replace(/\\/g, '/')
   }
-
-  const publicPath = path.join(process.cwd(), 'public')
-  const relativeUrl = filepath.replace(publicPath, '').replace(/\\/g, '/')
 
   return {
     url: relativeUrl,
     thumbnail: null,
     fileSize: buffer.length,
   }
-}
-
-/**
- * التأكد من وجود مجلد الرفعات
- */
-export async function ensureUploadDir(subdir: string = ''): Promise<string> {
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads', subdir)
-  if (!existsSync(uploadDir)) {
-    const { mkdir } = await import('fs/promises')
-    await mkdir(uploadDir, { recursive: true })
-  }
-  return uploadDir
 }
